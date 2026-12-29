@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>XD25 法语期末单词速记闪卡（带发音 + 助记口诀 + 自测）</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --primary: #2563eb;
+    --primary-soft: #eff6ff;
+    --m-color: #1d4ed8; --m-bg: #dbeafe;
+    --f-color: #be185d; --f-bg: #fce7f3;
+    --v-color: #047857; --v-bg: #d1fae5;
+    --e-color: #6d28d9; --e-bg: #ede9fe;
+    --hard: #dc2626; --med: #d97706; --easy: #16a34a;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  header {
+    background: linear-gradient(135deg, #1e3a8a, #2563eb);
+    color: #fff;
+    padding: 18px 20px 14px;
+    box-shadow: 0 4px 16px rgba(30, 58, 138, 0.2);
+  }
+  .wrap { max-width: 960px; margin: 0 auto; }
+  header h1 { margin: 0; font-size: 20px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  header p { margin: 4px 0 0; font-size: 13px; opacity: 0.9; }
+  .stats-bar {
+    display: flex; gap: 12px; margin-top: 12px; flex-wrap: wrap; font-size: 13px;
+  }
+  .stat-pill {
+    background: rgba(255,255,255,0.16);
+    padding: 4px 12px; border-radius: 999px; backdrop-filter: blur(4px);
+  }
+
+  .controls {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin: 16px auto;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .tab-btn, .filter-btn, .action-btn {
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #334155;
+    padding: 6px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .tab-btn:hover, .filter-btn:hover { border-color: var(--primary); color: var(--primary); }
+  .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .filter-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+  .filter-btn.hard.active { background: var(--hard); border-color: var(--hard); }
+  .filter-btn.med.active { background: var(--med); border-color: var(--med); }
+  .filter-btn.easy.active { background: var(--easy); border-color: var(--easy); }
+  .label-sm { font-size: 12px; color: var(--muted); font-weight: 600; margin-right: 2px; }
+
+  .legend {
+    display: flex; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--muted);
+    padding-top: 6px; border-top: 1px dashed #e2e8f0;
+  }
+  .tag {
+    display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700;
+  }
+  .tag-m { background: var(--m-bg); color: var(--m-color); }
+  .tag-f { background: var(--f-bg); color: var(--f-color); }
+  .tag-v { background: var(--v-bg); color: var(--v-color); }
+  .tag-expr { background: var(--e-bg); color: var(--e-color); }
+  .tag-hard { background: #fee2e2; color: #b91c1c; }
+  .tag-medium { background: #fef3c7; color: #b45309; }
+  .tag-easy { background: #dcfce7; color: #15803d; }
+
+  /* Flashcard Stage */
+  .stage {
+    max-width: 720px; margin: 16px auto 40px; padding: 0 12px;
+  }
+  .flashcard {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 28px 26px;
+    min-height: 310px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    display: flex; flex-direction: column; justify-content: space-between;
+    cursor: pointer;
+    position: relative;
+    border: 2px solid transparent;
+    transition: transform 0.15s, border-color 0.2s;
+  }
+  .flashcard:hover { border-color: #bfdbfe; }
+  .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .card-main { text-align: center; padding: 22px 6px; }
+  .word-fr { font-size: 28px; font-weight: 800; color: #0f172a; margin: 0 0 10px; }
+  .word-zh { font-size: 21px; font-weight: 700; color: #1e40af; margin: 6px 0; }
+  .speak-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--primary-soft); color: var(--primary);
+    border: none; padding: 7px 14px; border-radius: 999px;
+    font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .speak-btn:hover { background: #dbeafe; }
+  .mnemonic-box {
+    background: #fffbeb; border-left: 4px solid #f59e0b;
+    padding: 12px 14px; border-radius: 0 10px 10px 0;
+    text-align: left; margin-top: 14px; font-size: 14px; color: #78350f;
+  }
+  .example-box {
+    background: #f8fafc; border-radius: 10px; padding: 10px 14px;
+    text-align: left; margin-top: 10px; font-size: 13.5px; color: #334155;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .hint-flip { text-align: center; font-size: 12px; color: var(--muted); margin-top: 10px; }
+
+  .rate-bar {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px;
+  }
+  .rate-btn {
+    padding: 12px; border: none; border-radius: 12px; font-size: 14px; font-weight: 700;
+    cursor: pointer; color: #fff; transition: transform 0.1s, opacity 0.15s;
+  }
+  .rate-btn:active { transform: scale(0.97); }
+  .rate-again { background: #ef4444; }
+  .rate-hard { background: #f59e0b; }
+  .rate-good { background: #10b981; }
+
+  .nav-bar {
+    display: flex; justify-content: space-between; align-items: center; margin-top: 12px; font-size: 13px; color: var(--muted);
+  }
+
+  /* Quiz Mode */
+  .quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+  @media (max-width: 600px) { .quiz-options { grid-template-columns: 1fr; } }
+  .quiz-opt {
+    background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 12px;
+    padding: 14px; text-align: left; font-size: 14.5px; font-weight: 600;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .quiz-opt:hover { border-color: var(--primary); background: var(--primary-soft); }
+  .quiz-opt.correct { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+  .quiz-opt.wrong { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+
+  /* Mask Table Mode */
+  .mask-wrap { max-width: 960px; margin: 0 auto 50px; padding: 0 12px; }
+  .mask-table {
+    width: 100%; border-collapse: collapse; background: var(--card);
+    border-radius: 14px; overflow: hidden; box-shadow: 0 4px 16px rgba(15,23,42,0.06);
+    font-size: 13.5px;
+  }
+  .mask-table th { background: #1e293b; color: #fff; padding: 10px 12px; text-align: left; }
+  .mask-table td { padding: 9px 12px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
+  .mask-table tr:hover { background: #f8fafc; }
+  .masked {
+    background: #334155 !important; color: transparent !important;
+    border-radius: 6px; padding: 2px 6px; cursor: pointer; user-select: none;
+    transition: all 0.15s;
+  }
+  .masked:hover, .masked.revealed { background: transparent !important; color: inherit !important; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>🇫🇷 XD25 法语期末单词速记闪卡</h1>
+    <p>严格覆盖 Unité 4 (p.60, p.66去不考) · Unité 5 (p.76, p.82) · Unité 6 (p.90, p.96) ｜ 词根拆解 + 法语发音 + 错词回炉</p>
+    <div class="stats-bar">
+      <span class="stat-pill" id="statTotal">当前词库：0 词</span>
+      <span class="stat-pill" id="statMastered">已秒懂：0</span>
+      <span class="stat-pill" id="statReview">待攻克/错词：0</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap" style="padding: 0 12px;">
+  <div class="controls">
+    <div class="row">
+      <span class="label-sm">背词模式：</span>
+      <button class="tab-btn active" onclick="setMode('flash')" id="tab-flash">🃏 翻转闪卡（主动回忆）</button>
+      <button class="tab-btn" onclick="setMode('quiz')" id="tab-quiz">⚡ 四选一速刷</button>
+      <button class="tab-btn" onclick="setMode('mask')" id="tab-mask">👀 考前遮挡背词表</button>
+      <button class="action-btn" onclick="toggleDir()" id="btnDir" style="margin-left:auto;">方向：法 → 中</button>
+      <button class="action-btn" onclick="shuffleDeck()">🔀 打乱顺序</button>
+    </div>
+
+    <div class="row">
+      <span class="label-sm">范围筛选：</span>
+      <button class="filter-btn active" data-unit="ALL" onclick="setUnit('ALL')">全部 6 页</button>
+      <button class="filter-btn" data-unit="U4 p.60" onclick="setUnit('U4 p.60')">U4 p.60</button>
+      <button class="filter-btn" data-unit="U4 p.66" onclick="setUnit('U4 p.66')">U4 p.66</button>
+      <button class="filter-btn" data-unit="U5 p.76" onclick="setUnit('U5 p.76')">U5 p.76</button>
+      <button class="filter-btn" data-unit="U5 p.82" onclick="setUnit('U5 p.82')">U5 p.82</button>
+      <button class="filter-btn" data-unit="U6 p.90" onclick="setUnit('U6 p.90')">U6 p.90</button>
+      <button class="filter-btn" data-unit="U6 p.96" onclick="setUnit('U6 p.96')">U6 p.96</button>
+    </div>
+
+    <div class="row">
+      <span class="label-sm">难度聚焦：</span>
+      <button class="filter-btn active" data-lvl="ALL" onclick="setLevel('ALL')">全部难度</button>
+      <button class="filter-btn hard" data-lvl="hard" onclick="setLevel('hard')">🔥 只看硬骨头难词</button>
+      <button class="filter-btn med" data-lvl="medium" onclick="setLevel('medium')">⚡ 场景高频词</button>
+      <button class="filter-btn easy" data-lvl="easy" onclick="setLevel('easy')">✅ 英语同源秒杀</button>
+      <button class="filter-btn" data-lvl="review" onclick="setLevel('review')">📌 只刷错词/未掌握</button>
+      <button class="action-btn" onclick="resetProgress()" style="margin-left:auto; color:#dc2626;">重置进度</button>
+    </div>
+
+    <div class="legend">
+      <span>词性/阴阳性色标：</span>
+      <span class="tag tag-m">蓝色 = 阳性 (m.)</span>
+      <span class="tag tag-f">粉色 = 阴性 (f.)</span>
+      <span class="tag tag-v">绿色 = 动词 (v.)</span>
+      <span class="tag tag-expr">紫色 = 短语/形容词</span>
+      <span style="margin-left:auto;">⌨️ 快捷键：空格翻转 · 1不会 · 2模糊 · 3秒懂 · S朗读</span>
+    </div>
+  </div>
+</div>
+
+<!-- Flashcard View -->
+<div class="stage" id="view-flash">
+  <div class="flashcard" id="flashcard" onclick="flipCard()">
+    <div class="card-top">
+      <div>
+        <span class="tag" id="fcUnit" style="background:#e2e8f0;color:#334155;"></span>
+        <span class="tag" id="fcPos"></span>
+        <span class="tag" id="fcLvl"></span>
+      </div>
+      <span id="fcIndex" style="font-size:13px;color:#64748b;font-weight:700;">1 / 1</span>
+    </div>
+
+    <div class="card-main">
+      <div id="fcFront"></div>
+      <div id="fcBack" class="hidden"></div>
+    </div>
+
+    <div class="hint-flip" id="fcHint">点击卡片或按【空格】查看释义与助记口诀</div>
+  </div>
+
+  <div class="rate-bar">
+    <button class="rate-btn rate-again" onclick="rateCard('again')">😵 不会（稍后重刷） [1]</button>
+    <button class="rate-btn rate-hard" onclick="rateCard('hard')">🤔 模糊（标记重点） [2]</button>
+    <button class="rate-btn rate-good" onclick="rateCard('good')">😎 秒懂（已掌握） [3]</button>
+  </div>
+
+  <div class="nav-bar">
+    <button class="action-btn" onclick="prevCard()">← 上一个</button>
+    <span id="fcTopic"></span>
+    <button class="action-btn" onclick="nextCard()">下一个 →</button>
+  </div>
+</div>
+
+<!-- Quiz View -->
+<div class="stage hidden" id="view-quiz">
+  <div class="flashcard" style="cursor:default;">
+    <div class="card-top">
+      <div>
+        <span class="tag" id="qUnit" style="background:#e2e8f0;color:#334155;"></span>
+        <span class="tag" id="qLvl"></span>
+      </div>
+      <span id="qScore" style="font-size:13px;font-weight:700;color:#2563eb;">连对：0</span>
+    </div>
+    <div class="card-main" style="padding: 14px 4px;">
+      <div class="word-fr" id="qPrompt"></div>
+      <button class="speak-btn" onclick="speakCurrentQuiz()" id="qSpeakBtn">🔊 朗读法语</button>
+      <div class="quiz-options" id="qOptions"></div>
+      <div class="mnemonic-box hidden" id="qMnemonic"></div>
+    </div>
+    <div style="text-align:center;">
+      <button class="action-btn hidden" id="qNextBtn" onclick="nextQuiz()" style="background:#2563eb;color:#fff;border-color:#2563eb;padding:8px 24px;">下一题 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Mask Table View -->
+<div class="mask-wrap hidden" id="view-mask">
+  <div class="row" style="margin-bottom:10px;">
+    <button class="action-btn" onclick="setMaskType('zh')">🙈 遮住中文（看词想义）</button>
+    <button class="action-btn" onclick="setMaskType('fr')">🙈 遮住法语（看义拼词）</button>
+    <button class="action-btn" onclick="setMaskType('none')">👁️ 全部显示</button>
+    <span style="font-size:12px;color:#64748b;">（鼠标划过或点击黑块即可偷看答案）</span>
+  </div>
+  <table class="mask-table">
+    <thead>
+      <tr>
+        <th style="width:90px;">单元</th>
+        <th style="width:28%;">法语原词（点击🔊听发音）</th>
+        <th style="width:22%;">中文释义</th>
+        <th>💡 助记口诀 / 拆词联想</th>
+      </tr>
+    </thead>
+    <tbody id="maskBody"></tbody>
+  </table>
+</div>
+
+<script>
+const ALL_VOCAB = [{"id": 0, "unit": "U4 p.60", "topic": "La langue 语言", "fr": "la diversité linguistique", "zh": "语言多样性", "pg": "f", "level": "easy", "mn": "英语同源：linguistic diversity，看到 -ité 必为阴性！", "ex": "L'OIF défend la diversité linguistique."}, {"id": 1, "unit": "U4 p.60", "topic": "La langue 语言", "fr": "la langue étrangère", "zh": "外语", "pg": "f", "level": "easy", "mn": "étranger = 外国的/陌生的（像英语 stranger）", "ex": "J'apprends une langue étrangère."}, {"id": 2, "unit": "U4 p.60", "topic": "La langue 语言", "fr": "la langue locale, régionale", "zh": "地方语言、区域语言", "pg": "f", "level": "easy", "mn": "英语同源：local / regional", "ex": "Le breton est une langue régionale."}, {"id": 3, "unit": "U4 p.60", "topic": "La langue 语言", "fr": "la langue maternelle", "zh": "母语", "pg": "f", "level": "easy", "mn": "mater-（母亲，英语 maternal）→ 母亲的语言 = 母语", "ex": "Quelle est votre langue maternelle ?"}, {"id": 4, "unit": "U4 p.60", "topic": "La langue 语言", "fr": "la langue officielle", "zh": "官方语言", "pg": "f", "level": "easy", "mn": "英语同源：official language", "ex": "Le français est une langue officielle."}, {"id": 5, "unit": "U4 p.60", "topic": "La langue 语言", "fr": "la langue seconde", "zh": "第二语言", "pg": "f", "level": "easy", "mn": "英语同源：second（注意法语中 c 读 [g]）", "ex": "Il parle français comme langue seconde."}, {"id": 6, "unit": "U4 p.60", "topic": "La langue 语言", "fr": "le locuteur, la locutrice", "zh": "说话者、某语言使用者", "pg": "m", "level": "medium", "mn": "词根 loqu- = 说（如英语 eloquent 雄辩的）→ 说话的人", "ex": "Il y a 300 millions de locuteurs."}, {"id": 7, "unit": "U4 p.60", "topic": "Apprendre une langue 学语言", "fr": "faire un effort linguistique", "zh": "在语言上付出努力", "pg": "expr", "level": "easy", "mn": "英语同源：make a linguistic effort", "ex": "Il faut faire un effort linguistique."}, {"id": 8, "unit": "U4 p.60", "topic": "Apprendre une langue 学语言", "fr": "glaner les connaissances nécessaires", "zh": "搜集/积累必要知识", "pg": "v", "level": "hard", "mn": "硬骨头！glaner 原意“拾麦穗”→ 像捡麦穗一样一点点积累知识", "ex": "Il a glané les connaissances nécessaires."}, {"id": 9, "unit": "U4 p.60", "topic": "Apprendre une langue 学语言", "fr": "un investissement utile", "zh": "有益的投资/投入", "pg": "m", "level": "easy", "mn": "英语同源：useful investment（utile = utility 有用的）", "ex": "Apprendre une langue est un investissement utile."}, {"id": 10, "unit": "U4 p.60", "topic": "Apprendre une langue 学语言", "fr": "lu, parlé et écrit", "zh": "（语言）读、说、写俱佳", "pg": "expr", "level": "medium", "mn": "三大过去分词连用：lire→lu，parler→parlé，écrire→écrit（简历常用）", "ex": "Français : lu, parlé et écrit."}, {"id": 11, "unit": "U4 p.60", "topic": "Apprendre une langue 学语言", "fr": "progresser (rapidement)", "zh": "（快速）进步", "pg": "v", "level": "easy", "mn": "英语同源：progress rapidly", "ex": "Elle progresse rapidement en français."}, {"id": 12, "unit": "U4 p.60", "topic": "Apprendre une langue 学语言", "fr": "se débrouiller au quotidien", "zh": "日常应付自如", "pg": "v", "level": "hard", "mn": "拆词：dé-（解开）+ brouiller（搞乱/糊涂）→ 解开混乱 = 自己搞定/应付自如！", "ex": "Je me débrouille au quotidien à Paris."}, {"id": 13, "unit": "U4 p.60", "topic": "Apprendre une langue 学语言", "fr": "la spontanéité", "zh": "自然流畅、自发性", "pg": "f", "level": "easy", "mn": "英语同源：spontaneity，-ité 结尾必阴性", "ex": "Il parle avec beaucoup de spontanéité."}, {"id": 14, "unit": "U4 p.60", "topic": "Apprendre une langue 学语言", "fr": "la traduction assistée par ordinateur", "zh": "计算机辅助翻译", "pg": "f", "level": "medium", "mn": "直译：由电脑(ordinateur)辅助(assistée)的翻译(traduction)", "ex": "Il utilise la traduction assistée par ordinateur."}, {"id": 15, "unit": "U4 p.60", "topic": "Les particularités 语言特点", "fr": "avoir un sens identique ≠ un sens différent", "zh": "意思相同 ≠ 意思不同", "pg": "expr", "level": "easy", "mn": "反义成对记！identique (identical) ≠ différent (different)", "ex": "Ces deux mots ont un sens identique."}, {"id": 16, "unit": "U4 p.60", "topic": "Les particularités 语言特点", "fr": "un emprunt", "zh": "外来词、借词", "pg": "m", "level": "hard", "mn": "联想动词 emprunter（借入）→ 从别的语言“借来”的词就是外来词！", "ex": "« Week-end » est un emprunt à l'anglais."}, {"id": 17, "unit": "U4 p.60", "topic": "Les particularités 语言特点", "fr": "une équivalence", "zh": "对等词、等价表达", "pg": "f", "level": "easy", "mn": "英语同源：equivalence", "ex": "Quelle est l'équivalence en français ?"}, {"id": 18, "unit": "U4 p.60", "topic": "Les particularités 语言特点", "fr": "une expression typique, idiomatique", "zh": "地道表达、习惯用语", "pg": "f", "level": "easy", "mn": "英语同源：typical / idiomatic expression", "ex": "C'est une expression idiomatique."}, {"id": 19, "unit": "U4 p.60", "topic": "Les particularités 语言特点", "fr": "un faux ami", "zh": "假朋友（形似义异词）", "pg": "m", "level": "medium", "mn": "直译：假(faux)朋友(ami)→ 长得像英语/法语熟词但意思完全不同（如 librairie 是书店不是图书馆）", "ex": "« Librairie » est un faux ami."}, {"id": 20, "unit": "U4 p.60", "topic": "Les particularités 语言特点", "fr": "une langue imagée", "zh": "生动形象的语言", "pg": "f", "level": "medium", "mn": "image（图像）+ -ée → 充满画面感的语言 = 生动形象的语言", "ex": "Le français est une langue imagée."}, {"id": 21, "unit": "U4 p.60", "topic": "Les particularités 语言特点", "fr": "un mot-valise", "zh": "混成词（拼缀词）", "pg": "m", "level": "hard", "mn": "画面助记：mot（词）+ valise（行李箱）→ 把两个词塞进同一个行李箱（如 courriel = courrier + électronique）", "ex": "« Divulgâcher » est un mot-valise."}, {"id": 22, "unit": "U4 p.60", "topic": "Les particularités 语言特点", "fr": "la richesse de la langue", "zh": "语言的丰富性", "pg": "f", "level": "easy", "mn": "riche（富有的）+ -esse → 丰富性", "ex": "J'admire la richesse de la langue française."}, {"id": 23, "unit": "U4 p.60", "topic": "La francophonie 法语国家组织", "fr": "la communauté francophone", "zh": "法语群体/法语界", "pg": "f", "level": "easy", "mn": "英语同源：francophone community", "ex": "La communauté francophone est très active."}, {"id": 24, "unit": "U4 p.60", "topic": "La francophonie 法语国家组织", "fr": "le Dictionnaire des francophones (DDF)", "zh": "法语国家词典", "pg": "m", "level": "easy", "mn": "缩写 DDF：收录全球法语区词汇的在线大词典", "ex": "On peut consulter en ligne le DDF."}, {"id": 25, "unit": "U4 p.60", "topic": "La francophonie 法语国家组织", "fr": "le / la francophone", "zh": "说法语的人", "pg": "m", "level": "easy", "mn": "franco-（法国/法语）+ -phone（声音/说）→ 说法语的人", "ex": "Il y a 300 millions de francophones."}, {"id": 26, "unit": "U4 p.60", "topic": "La francophonie 法语国家组织", "fr": "l'Organisation Internationale de la Francophonie (OIF)", "zh": "法语国家及地区国际组织", "pg": "f", "level": "easy", "mn": "1970年成立，54个成员国，首字母缩写 OIF", "ex": "L'OIF a été créée en 1970."}, {"id": 27, "unit": "U4 p.60", "topic": "La francophonie 法语国家组织", "fr": "le pays membre", "zh": "成员国", "pg": "m", "level": "easy", "mn": "pays（国家）+ membre（成员）", "ex": "L'OIF regroupe 54 pays membres."}, {"id": 28, "unit": "U4 p.60", "topic": "La francophonie 法语国家组织", "fr": "promouvoir la langue française", "zh": "推广法语", "pg": "v", "level": "medium", "mn": "英语同源：promote（词根 pro-向前 + mouvoir 移动 → 推动/推广）", "ex": "Sa mission est de promouvoir la langue française."}, {"id": 29, "unit": "U4 p.60", "topic": "Expressions 法语区特色表达", "fr": "aller à guindaille (比利时)", "zh": "去狂欢、去派对 (= faire la fête)", "pg": "expr", "level": "hard", "mn": "【比利时必考配对】谐音“滚大爷”→ 喝酒聚会狂欢！对应 faire la fête", "ex": "Ce soir, on va à guindaille !"}, {"id": 30, "unit": "U4 p.60", "topic": "Expressions 法语区特色表达", "fr": "faire son nez (比利时)", "zh": "傲慢自大、摆架子 (= être arrogant)", "pg": "expr", "level": "hard", "mn": "【比利时必考配对】画面：把鼻子(nez)翘到天上去 → 傲慢自大(être arrogant)", "ex": "Arrête de faire ton nez !"}, {"id": 31, "unit": "U4 p.60", "topic": "Expressions 法语区特色表达", "fr": "avoir deux bouches (科特迪瓦)", "zh": "说谎、两面三刀 (= mentir)", "pg": "expr", "level": "hard", "mn": "【科特迪瓦必考配对】画面：长了两张嘴(deux bouches)→ 嘴里没实话 = 说谎(mentir)", "ex": "Il a deux bouches, ne le crois pas."}, {"id": 32, "unit": "U4 p.60", "topic": "Expressions 法语区特色表达", "fr": "avoir la bouche sucrée (科特迪瓦)", "zh": "嘴甜、巧舌如簧 (= être un beau parleur)", "pg": "expr", "level": "hard", "mn": "【科特迪瓦必考配对】画面：嘴(bouche)像抹了糖(sucrée)一样甜 → 甜言蜜语/巧舌如簧", "ex": "Il a la bouche sucrée pour convaincre."}, {"id": 33, "unit": "U4 p.60", "topic": "Expressions 法语区特色表达", "fr": "poser sa candidature (科特迪瓦)", "zh": "求爱、示好（原意：递交申请）", "pg": "expr", "level": "hard", "mn": "【科特迪瓦幽默用法】把谈恋爱当“竞选岗位”，递交候选申请 = 追求/示好", "ex": "Il a posé sa candidature auprès d'elle."}, {"id": 34, "unit": "U4 p.60", "topic": "Expressions 法语区特色表达", "fr": "s'ambiancer (科特迪瓦)", "zh": "嗨起来、开心玩乐 (= faire la fête)", "pg": "v", "level": "medium", "mn": "ambiance（气氛）变动词 → 自己把气氛搞嗨！", "ex": "On va s'ambiancer toute la nuit !"}, {"id": 35, "unit": "U4 p.60", "topic": "Expressions 法语区特色表达", "fr": "le clavardage (魁北克)", "zh": "网络聊天 (= le chat / communication sur Internet)", "pg": "m", "level": "hard", "mn": "【魁北克混成词】clavier（键盘）+ bavardage（聊天）= 用键盘聊天！", "ex": "Le clavardage est très populaire."}, {"id": 36, "unit": "U4 p.60", "topic": "Expressions 法语区特色表达", "fr": "divulgâcher (魁北克)", "zh": "剧透 (= spoiler)", "pg": "v", "level": "hard", "mn": "【魁北克混成词】divulguer（泄露）+ gâcher（毁掉）= 泄露剧情毁掉观影体验 = 剧透！", "ex": "Ne me divulgâche pas la fin du film !"}, {"id": 37, "unit": "U4 p.60", "topic": "Expressions 法语区特色表达", "fr": "l'égoportrait (m.) (魁北克)", "zh": "自拍 (= le selfie)", "pg": "m", "level": "medium", "mn": "【魁北克造词】égo（自我）+ portrait（肖像）= 给自己画肖像 = 自拍！", "ex": "Prenons un égoportrait ensemble."}, {"id": 38, "unit": "U4 p.60", "topic": "Expressions 法语区特色表达", "fr": "le magasinage (魁北克)", "zh": "购物 (= le shopping)", "pg": "m", "level": "medium", "mn": "【魁北克造词】magasin（商店）+ -age → 逛商店 = 购物", "ex": "Elle adore faire du magasinage."}, {"id": 39, "unit": "U4 p.60", "topic": "Expressions 法语区特色表达", "fr": "placoter (魁北克)", "zh": "闲聊、唠嗑 (= bavarder)", "pg": "v", "level": "hard", "mn": "【魁北克必考配对】拟声词联想“啪啦啪啦说个不停”→ 闲聊(bavarder)", "ex": "On a placoté pendant deux heures."}, {"id": 40, "unit": "U4 p.60", "topic": "Expressions 法语区特色表达", "fr": "le pourriel (魁北克)", "zh": "垃圾邮件 (= le spam)", "pg": "m", "level": "hard", "mn": "【魁北克混成词】poubelle（垃圾桶）+ courriel（电子邮件）= 垃圾邮件！", "ex": "Ma boîte est pleine de pourriels."}, {"id": 41, "unit": "U4 p.60", "topic": "S'installer hors de ses frontières 移居海外", "fr": "le changement (de vie)", "zh": "（生活的）改变", "pg": "m", "level": "easy", "mn": "changer（改变）+ -ment（阳性名词后缀）", "ex": "Déménager est un grand changement de vie."}, {"id": 42, "unit": "U4 p.60", "topic": "S'installer hors de ses frontières 移居海外", "fr": "le décalage horaire", "zh": "时差", "pg": "m", "level": "medium", "mn": "décalage（错位/偏移）+ horaire（时间的）→ 时间错位 = 时差", "ex": "Je souffre du décalage horaire."}, {"id": 43, "unit": "U4 p.60", "topic": "S'installer hors de ses frontières 移居海外", "fr": "déménager", "zh": "搬家", "pg": "v", "level": "medium", "mn": "dé-（移出）+ ménage（家）→ 搬家", "ex": "Nous allons déménager au Canada."}, {"id": 44, "unit": "U4 p.60", "topic": "S'installer hors de ses frontières 移居海外", "fr": "être chamboulé(e) (fam.)", "zh": "被彻底打乱的、心神不宁的", "pg": "expr", "level": "hard", "mn": "画面：像保龄球(boule)一样把房间(chambre)撞得人仰马翻 → 心神大乱/天翻地覆", "ex": "J'ai été chamboulé par ce départ."}, {"id": 45, "unit": "U4 p.60", "topic": "S'installer hors de ses frontières 移居海外", "fr": "être originaire de", "zh": "原籍是……、来自……", "pg": "expr", "level": "easy", "mn": "英语同源：origin（起源）→ 来自某地", "ex": "Elle est originaire de Normandie."}, {"id": 46, "unit": "U4 p.60", "topic": "S'installer hors de ses frontières 移居海外", "fr": "laisser sa famille (derrière soi)", "zh": "离开家人（把家人留在身后）", "pg": "expr", "level": "medium", "mn": "derrière soi = 在自己身后", "ex": "C'est dur de laisser sa famille derrière soi."}, {"id": 47, "unit": "U4 p.60", "topic": "S'installer hors de ses frontières 移居海外", "fr": "redémarrer une nouvelle vie", "zh": "重新开始新生活", "pg": "v", "level": "medium", "mn": "re-（重新）+ démarrer（启动发动机）→ 重启新生活", "ex": "Il a redémarré une nouvelle vie à Montréal."}, {"id": 48, "unit": "U4 p.60", "topic": "S'installer hors de ses frontières 移居海外", "fr": "refaire son cercle d'amis", "zh": "重建朋友圈", "pg": "expr", "level": "easy", "mn": "cercle d'amis = 朋友圈（circle of friends）", "ex": "Il faut du temps pour refaire son cercle d'amis."}, {"id": 49, "unit": "U4 p.60", "topic": "S'installer hors de ses frontières 移居海外", "fr": "s'expatrier", "zh": "移居国外、外派", "pg": "v", "level": "easy", "mn": "ex-（出）+ patrie（祖国）→ 离开祖国移居海外（英语 expatriate）", "ex": "Beaucoup de jeunes choisissent de s'expatrier."}, {"id": 50, "unit": "U4 p.60", "topic": "S'installer hors de ses frontières 移居海外", "fr": "s'imprégner (de la culture)", "zh": "沉浸于、吸收（文化）", "pg": "v", "level": "hard", "mn": "联想“浸透/浸润”→ 像海绵一样充分吸收当地文化（必接介词 de）", "ex": "Elle s'est imprégnée de la culture locale."}, {"id": 51, "unit": "U4 p.60", "topic": "S'installer hors de ses frontières 移居海外", "fr": "les spécificités d'un territoire", "zh": "某地区的特色", "pg": "f", "level": "easy", "mn": "英语同源：specificities of a territory", "ex": "Découvrir les spécificités d'un territoire."}, {"id": 52, "unit": "U4 p.66", "topic": "Les repas 餐饮", "fr": "accommoder les restes", "zh": "把剩菜加工翻新", "pg": "v", "level": "hard", "mn": "硬骨头！restes = 剩菜；accommoder = 调理/搭配 → 巧手翻新剩菜！", "ex": "J'aime accommoder les restes du frigo."}, {"id": 53, "unit": "U4 p.66", "topic": "Les repas 餐饮", "fr": "commander", "zh": "点餐、订购", "pg": "v", "level": "easy", "mn": "餐厅高频词：commander un plat / une pizza", "ex": "On peut commander une pizza ?"}, {"id": 54, "unit": "U4 p.66", "topic": "Les repas 餐饮", "fr": "confectionner un plat", "zh": "精心制作一道菜", "pg": "v", "level": "medium", "mn": "比 faire / préparer 更精致，带“手工精心制作”的含义", "ex": "Il a confectionné une salade fraîche."}, {"id": 55, "unit": "U4 p.66", "topic": "Les repas 餐饮", "fr": "congeler ≠ décongeler", "zh": "冷冻 ≠ 解冻", "pg": "v", "level": "medium", "mn": "反义成对记！gel = 冰/霜，con-一起冻上，dé-解开冻", "ex": "N'oublie pas de décongeler la viande."}, {"id": 56, "unit": "U4 p.66", "topic": "Les repas 餐饮", "fr": "découvrir de nouvelles saveurs", "zh": "探索新风味", "pg": "expr", "level": "easy", "mn": "saveur = 风味/味道（英语 savor）", "ex": "Voyager permet de découvrir de nouvelles saveurs."}, {"id": 57, "unit": "U4 p.66", "topic": "Les repas 餐饮", "fr": "déguster", "zh": "品尝、品味", "pg": "v", "level": "medium", "mn": "词根 gust- = 味觉（英语 gustatory）→ 细细品尝美食", "ex": "Nous avons dégusté des spécialités locales."}, {"id": 58, "unit": "U4 p.66", "topic": "Les repas 餐饮", "fr": "emporter", "zh": "外带、打包", "pg": "v", "level": "easy", "mn": "em-（带走）+ porter（拿）→ 拿走！店里常问 Sur place ou à emporter ?", "ex": "Je prends un plat à emporter."}, {"id": 59, "unit": "U4 p.66", "topic": "Les repas 餐饮", "fr": "le lunch et le souper (Québec)", "zh": "午餐和晚餐（魁北克）", "pg": "m", "level": "medium", "mn": "魁北克特有：lunch=午餐，souper=晚餐（法国说 déjeuner / dîner）", "ex": "Le souper est prêt ?"}, {"id": 60, "unit": "U4 p.66", "topic": "Les repas 餐饮", "fr": "préparer d'avance", "zh": "提前准备好", "pg": "expr", "level": "easy", "mn": "d'avance = 提前（in advance）", "ex": "Je préfère préparer mes repas d'avance."}, {"id": 61, "unit": "U4 p.66", "topic": "Les repas 餐饮", "fr": "se faire livrer un repas", "zh": "点外卖送餐上门", "pg": "v", "level": "medium", "mn": "livrer = 派送（英语 deliver）→ 让自己被送餐 = 点外卖", "ex": "On pourrait se faire livrer un repas ce soir."}, {"id": 62, "unit": "U4 p.66", "topic": "Les repas 餐饮", "fr": "la street food", "zh": "街头小吃", "pg": "f", "level": "easy", "mn": "直接英语外来词，注意在法语里是阴性 la street food！", "ex": "La street food est très variée ici."}, {"id": 63, "unit": "U4 p.66", "topic": "La cuisine responsable 负责任饮食", "fr": "l'aliment naturel (m.)", "zh": "天然食品", "pg": "m", "level": "easy", "mn": "aliment（食品）+ naturel（天然的），反义：produit industriel", "ex": "Elle préfère les aliments naturels."}, {"id": 64, "unit": "U4 p.66", "topic": "La cuisine responsable 负责任饮食", "fr": "consommer moins de viande", "zh": "少吃肉", "pg": "expr", "level": "easy", "mn": "consommer (consume) + moins de viande (less meat)", "ex": "Pour la planète, il faut consommer moins de viande."}, {"id": 65, "unit": "U4 p.66", "topic": "La cuisine responsable 负责任饮食", "fr": "diversifier son alimentation", "zh": "使饮食多样化", "pg": "v", "level": "easy", "mn": "英语同源：diversify one's diet", "ex": "Il est important de diversifier son alimentation."}, {"id": 66, "unit": "U4 p.66", "topic": "La cuisine responsable 负责任饮食", "fr": "éviter = lutter contre (le gaspillage)", "zh": "避免 = 反对（浪费）", "pg": "expr", "level": "hard", "mn": "高频词 gaspillage（浪费）！谐音“嘎斯皮呀”→ 别把好东西都糟蹋浪费了", "ex": "Il veut lutter contre le gaspillage alimentaire."}, {"id": 67, "unit": "U4 p.66", "topic": "La cuisine responsable 负责任饮食", "fr": "les fruits et légumes de saison", "zh": "应季果蔬", "pg": "m", "level": "easy", "mn": "de saison = 当季的、应季的", "ex": "J'achète des fruits et légumes de saison."}, {"id": 68, "unit": "U4 p.66", "topic": "La cuisine responsable 负责任饮食", "fr": "les produits locaux", "zh": "本地产品", "pg": "m", "level": "easy", "mn": "local 的阳性复数是 locaux（-al → -aux）！", "ex": "Au marché, on trouve des produits locaux."}, {"id": 69, "unit": "U4 p.66", "topic": "La cuisine responsable 负责任饮食", "fr": "le repas équilibré ≠ déséquilibré", "zh": "均衡的一餐 ≠ 不均衡的", "pg": "m", "level": "medium", "mn": "反义成对记！équilibre = 平衡（英语 equilibrium）", "ex": "Un repas équilibré contient des légumes."}, {"id": 70, "unit": "U4 p.66", "topic": "La cuisine solidaire 互助厨房", "fr": "la banque alimentaire", "zh": "食物银行", "pg": "f", "level": "easy", "mn": "直译：食物(alimentaire)银行(banque)——救济贫困人群的公益机构", "ex": "Elle est bénévole à la banque alimentaire."}, {"id": 71, "unit": "U4 p.66", "topic": "La cuisine solidaire 互助厨房", "fr": "donner un coup de main", "zh": "帮一把、搭把手", "pg": "expr", "level": "medium", "mn": "画面：给出一只手(main)的助力 → 帮个忙（超高频口语！）", "ex": "Tu peux me donner un coup de main ?"}, {"id": 72, "unit": "U4 p.66", "topic": "La cuisine solidaire 互助厨房", "fr": "être en difficulté alimentaire", "zh": "处于温饱/食品困难中", "pg": "expr", "level": "easy", "mn": "difficulté（困难）+ alimentaire（食品的）", "ex": "Ce projet aide les personnes en difficulté alimentaire."}, {"id": 73, "unit": "U4 p.66", "topic": "La cuisine solidaire 互助厨房", "fr": "le restaurant à but non lucratif", "zh": "非营利餐厅", "pg": "m", "level": "hard", "mn": "核心短语 à but non lucratif = 非营利的（but 目的，lucratif 营利的）", "ex": "Le Robin des bois est un restaurant à but non lucratif."}, {"id": 74, "unit": "U4 p.66", "topic": "La cuisine solidaire 互助厨房", "fr": "le restaurant solidaire", "zh": "互助/公益餐厅", "pg": "m", "level": "easy", "mn": "solidaire = 团结互助的（英语 solidarity）", "ex": "Un restaurant solidaire propose des repas à petit prix."}, {"id": 75, "unit": "U5 p.76", "topic": "Les lieux 城市地点", "fr": "l'arrêt de bus (m.)", "zh": "公交车站", "pg": "m", "level": "easy", "mn": "arrêter（停）→ 车停的地方就是车站", "ex": "Je t'attends à l'arrêt de bus."}, {"id": 76, "unit": "U5 p.76", "topic": "Les lieux 城市地点", "fr": "l'arrondissement (m.)", "zh": "行政区（如巴黎20个区）", "pg": "m", "level": "medium", "mn": "词根 rond（圆）→ 巴黎的区像蜗牛壳一样一圈圈划分", "ex": "J'habite dans le 5e arrondissement."}, {"id": 77, "unit": "U5 p.76", "topic": "Les lieux 城市地点", "fr": "la banlieue", "zh": "郊区 (= la périphérie)", "pg": "f", "level": "medium", "mn": "高频词！巴黎市区外围统称 banlieue", "ex": "Il habite en banlieue parisienne."}, {"id": 78, "unit": "U5 p.76", "topic": "Les lieux 城市地点", "fr": "le carrefour", "zh": "十字路口", "pg": "m", "level": "medium", "mn": "家乐福超市 Carrefour 就是“十字路口”的意思！秒记！", "ex": "Tournez à gauche au prochain carrefour."}, {"id": 79, "unit": "U5 p.76", "topic": "Les lieux 城市地点", "fr": "le chantier naval", "zh": "造船厂", "pg": "m", "level": "hard", "mn": "chantier（工地）+ naval（船的，英语 navy/naval）→ 造船工地 = 造船厂", "ex": "Saint-Nazaire est connu pour son chantier naval."}, {"id": 80, "unit": "U5 p.76", "topic": "Les lieux 城市地点", "fr": "la cité", "zh": "居民小区、大型住宅区", "pg": "f", "level": "medium", "mn": "教材定义：un grand ensemble de logements（注意不是普通城市 ville）", "ex": "Il a grandi dans cette cité."}, {"id": 81, "unit": "U5 p.76", "topic": "Les lieux 城市地点", "fr": "le commissariat", "zh": "警察局（市区）", "pg": "m", "level": "medium", "mn": "对比记忆：市区警察局 commissariat vs 乡村/郊区宪兵队 gendarmerie", "ex": "Il est allé porter plainte au commissariat."}, {"id": 82, "unit": "U5 p.76", "topic": "Les lieux 城市地点", "fr": "l'espace vert (m.)", "zh": "绿地、绿化带", "pg": "m", "level": "easy", "mn": "直译：绿色的(vert)空间(espace)", "ex": "La ville manque d'espaces verts."}, {"id": 83, "unit": "U5 p.76", "topic": "Les lieux 城市地点", "fr": "la gendarmerie", "zh": "宪兵队（郊区/乡村）", "pg": "f", "level": "medium", "mn": "拆词：gens d'armes（武装人员）→ 宪兵队", "ex": "La gendarmerie intervient en zone rurale."}, {"id": 84, "unit": "U5 p.76", "topic": "Les lieux 城市地点", "fr": "la mairie", "zh": "市政厅 (= l'hôtel de ville)", "pg": "f", "level": "easy", "mn": "maire（市长）办公的地方就是 mairie", "ex": "La mairie organise des activités."}, {"id": 85, "unit": "U5 p.76", "topic": "Les lieux 城市地点", "fr": "la place", "zh": "广场", "pg": "f", "level": "easy", "mn": "注意不是英文的“地方”，在城市词汇里特指“广场”（如 Place de la Concorde）", "ex": "Rendez-vous sur la grande place."}, {"id": 86, "unit": "U5 p.76", "topic": "Les lieux 城市地点", "fr": "le quartier populaire ≠ bourgeois", "zh": "平民区 ≠ 富人区/中产阶级区", "pg": "m", "level": "medium", "mn": "反义成对记！populaire（大众/平民的）≠ bourgeois（资产阶级的/富裕的）", "ex": "C'est un quartier populaire très animé."}, {"id": 87, "unit": "U5 p.76", "topic": "Les lieux 城市地点", "fr": "la ruelle", "zh": "小巷、弄堂 (= une petite rue)", "pg": "f", "level": "medium", "mn": "rue（街道）+ -elle（指小后缀）→ 小街道 = 小巷", "ex": "On adore se perdre dans les ruelles."}, {"id": 88, "unit": "U5 p.76", "topic": "Les bâtiments 建筑", "fr": "l'architecture (f.)", "zh": "建筑学、建筑风格", "pg": "f", "level": "easy", "mn": "英语同源：architecture，注意阴性", "ex": "Elle apprécie l'architecture gothique."}, {"id": 89, "unit": "U5 p.76", "topic": "Les bâtiments 建筑", "fr": "la bâtisse", "zh": "宏大/坚固的建筑物", "pg": "f", "level": "hard", "mn": "词根 bâtir（建造）→ 建造出来的大房子（常指老式大建筑）", "ex": "C'est une vieille bâtisse en pierre."}, {"id": 90, "unit": "U5 p.76", "topic": "Les bâtiments 建筑", "fr": "la cathédrale", "zh": "大教堂", "pg": "f", "level": "easy", "mn": "英语同源：cathedral（如 Notre-Dame 巴黎圣母院大教堂）", "ex": "La cathédrale Notre-Dame est célèbre."}, {"id": 91, "unit": "U5 p.76", "topic": "Les bâtiments 建筑", "fr": "le château", "zh": "城堡", "pg": "m", "level": "easy", "mn": "经典词：les châteaux de la Loire 卢瓦尔河谷城堡", "ex": "Ils ont visité un château abandonné."}, {"id": 92, "unit": "U5 p.76", "topic": "Les bâtiments 建筑", "fr": "la clôture", "zh": "围墙、栅栏", "pg": "f", "level": "hard", "mn": "词根 clore（关闭，英语 close）→ 把院子围起来关上的东西 = 围墙/栅栏", "ex": "Le château est entouré par une clôture."}, {"id": 93, "unit": "U5 p.76", "topic": "Les bâtiments 建筑", "fr": "l'édifice (m.)", "zh": "宏伟建筑、大厦", "pg": "m", "level": "medium", "mn": "英语同源：edifice，正式用语，常指历史/公共建筑", "ex": "C'est un bel édifice du Moyen Âge."}, {"id": 94, "unit": "U5 p.76", "topic": "Les bâtiments 建筑", "fr": "l'église (f.)", "zh": "教堂", "pg": "f", "level": "easy", "mn": "对比：大教堂 cathédrale vs 普通教堂 église", "ex": "L'église du village date du XIIe siècle."}, {"id": 95, "unit": "U5 p.76", "topic": "Les bâtiments 建筑", "fr": "l'entrée (f.)", "zh": "入口", "pg": "f", "level": "easy", "mn": "entrer（进入）的名词形式", "ex": "L'entrée du musée est gratuite."}, {"id": 96, "unit": "U5 p.76", "topic": "Les bâtiments 建筑", "fr": "laissé(e) à l'abandon", "zh": "被废弃的、荒废的", "pg": "expr", "level": "medium", "mn": "laisser（留下）+ abandon（抛弃）→ 扔着不管 = 荒废", "ex": "Les fans d'urbex cherchent des lieux laissés à l'abandon."}, {"id": 97, "unit": "U5 p.76", "topic": "Les bâtiments 建筑", "fr": "la maison de pêcheur", "zh": "渔民小屋", "pg": "f", "level": "easy", "mn": "pêcher（捕鱼）→ pêcheur（渔民）", "ex": "On voit de jolies maisons de pêcheur sur la côte."}, {"id": 98, "unit": "U5 p.76", "topic": "Expressions 城市固定表达", "fr": "être classé(e) monument historique", "zh": "被列为历史古迹", "pg": "expr", "level": "easy", "mn": "classer（分类/评级）+ monument historique（历史古迹）", "ex": "Ce pont est classé monument historique."}, {"id": 99, "unit": "U5 p.76", "topic": "Expressions 城市固定表达", "fr": "être un haut lieu", "zh": "是……的圣地/重要中心", "pg": "expr", "level": "medium", "mn": "直译：高地(haut lieu) → 文化/艺术/美食的“圣地”", "ex": "Lyon est un haut lieu de la gastronomie."}, {"id": 100, "unit": "U5 p.76", "topic": "Expressions 城市固定表达", "fr": "se trouver à une encablure", "zh": "近在咫尺（仅一箭之遥）", "pg": "expr", "level": "hard", "mn": "硬骨头！câble（缆绳）→ 一根船缆的距离（约200米）→ 就在附近/近在咫尺！", "ex": "La gare se trouve à une encablure de l'école."}, {"id": 101, "unit": "U5 p.76", "topic": "Les habitants 居民", "fr": "le / la citadin(e)", "zh": "城市居民、城里人", "pg": "m", "level": "medium", "mn": "词根 cité（城市）→ 住在城里的人", "ex": "Les citadins cherchent plus de nature."}, {"id": 102, "unit": "U5 p.76", "topic": "Les habitants 居民", "fr": "le ménage", "zh": "① 家庭、户 ② 家务", "pg": "m", "level": "medium", "mn": "教材 Ex.4 考点一词两义：人口统计里指“一户人家”，日常 faire le ménage 指“做家务”", "ex": "Le budget des ménages augmente."}, {"id": 103, "unit": "U5 p.76", "topic": "Les habitants 居民", "fr": "la population", "zh": "人口", "pg": "f", "level": "easy", "mn": "英语同源：population", "ex": "La population urbaine ne cesse de croître."}, {"id": 104, "unit": "U5 p.76", "topic": "Les habitants 居民", "fr": "urbain ≠ rural", "zh": "城市的 ≠ 乡村的", "pg": "expr", "level": "easy", "mn": "反义成对记！英语同源 urban ≠ rural", "ex": "La différence entre la vie urbaine et rurale."}, {"id": 105, "unit": "U5 p.76", "topic": "L'immobilier 房地产", "fr": "l'agent(e) immobilier(-ière)", "zh": "房产中介", "pg": "m", "level": "easy", "mn": "im-（不）+ mobilier（动的）= 不动产！不动产代理人 = 房产中介", "ex": "J'ai fait appel à un agent immobilier."}, {"id": 106, "unit": "U5 p.76", "topic": "L'immobilier 房地产", "fr": "la construction", "zh": "建筑、施工", "pg": "f", "level": "easy", "mn": "英语同源：construction", "ex": "La construction de l'immeuble est terminée."}, {"id": 107, "unit": "U5 p.76", "topic": "L'immobilier 房地产", "fr": "le marché de l'immobilier", "zh": "房地产市场", "pg": "m", "level": "easy", "mn": "marché（市场）+ immobilier（房地产）", "ex": "Le marché de l'immobilier est tendu."}, {"id": 108, "unit": "U5 p.76", "topic": "L'immobilier 房地产", "fr": "le prix de l'immobilier", "zh": "房价", "pg": "m", "level": "easy", "mn": "prix（价格）+ immobilier（房地产）", "ex": "Les prix de l'immobilier sont très élevés à Paris."}, {"id": 109, "unit": "U5 p.76", "topic": "L'immobilier 房地产", "fr": "le promoteur", "zh": "房地产开发商", "pg": "m", "level": "medium", "mn": "英语 promoter → 推动楼盘建设的人 = 开发商", "ex": "Des promoteurs privés construisent l'écoquartier."}, {"id": 110, "unit": "U5 p.76", "topic": "L'immobilier 房地产", "fr": "la spéculation", "zh": "投机、炒房", "pg": "f", "level": "easy", "mn": "英语同源：speculation（低买高卖赚差价）", "ex": "La spéculation fait monter les prix."}, {"id": 111, "unit": "U5 p.76", "topic": "Le fait divers 社会新闻/治安", "fr": "alerter", "zh": "报警、发出警报", "pg": "v", "level": "easy", "mn": "英语同源：alert（常与被动语态联考：La police a été alertée.）", "ex": "Un habitant a alerté la police."}, {"id": 112, "unit": "U5 p.76", "topic": "Le fait divers 社会新闻/治安", "fr": "l'arrestation (f.)", "zh": "逮捕", "pg": "f", "level": "easy", "mn": "英语同源：arrest → 名词化 arrestation", "ex": "Après leur arrestation, ils ont été interrogés."}, {"id": 113, "unit": "U5 p.76", "topic": "Le fait divers 社会新闻/治安", "fr": "le contrôle d'identité", "zh": "身份检查", "pg": "m", "level": "easy", "mn": "contrôle（检查）+ identité（身份）", "ex": "La police effectue un contrôle d'identité."}, {"id": 114, "unit": "U5 p.76", "topic": "Le fait divers 社会新闻/治安", "fr": "déposer une plainte = porter plainte", "zh": "报案、提出控告", "pg": "expr", "level": "hard", "mn": "plainte = 抱怨/控告（像英语 complaint）→ 把控告提交(déposer/porter)给警方 = 报案！", "ex": "La ville a décidé de déposer une plainte."}, {"id": 115, "unit": "U5 p.76", "topic": "Le fait divers 社会新闻/治安", "fr": "endommager", "zh": "损坏、破坏", "pg": "v", "level": "easy", "mn": "en- + dommage（损害，英语 damage）→ 损坏", "ex": "L'édifice n'a pas été endommagé."}, {"id": 116, "unit": "U5 p.76", "topic": "Le fait divers 社会新闻/治安", "fr": "entrer par effraction (f.)", "zh": "破门而入、非法闯入", "pg": "expr", "level": "hard", "mn": "词根 fract- = 打破（英语 fracture 骨折）→ 砸破门窗闯入 = 破门而入！", "ex": "Des individus ont essayé d'entrer par effraction."}, {"id": 117, "unit": "U5 p.76", "topic": "Le fait divers 社会新闻/治安", "fr": "la garde à vue", "zh": "警方拘留", "pg": "f", "level": "hard", "mn": "直译：留在视线内看管(garde à vue) → 刑事拘留（通常24-48小时）", "ex": "Le suspect a été placé en garde à vue."}, {"id": 118, "unit": "U5 p.76", "topic": "Le fait divers 社会新闻/治安", "fr": "intervenir", "zh": "介入、出警干预", "pg": "v", "level": "easy", "mn": "英语同源：intervene（助动词用 être！）", "ex": "La police est intervenue rapidement."}, {"id": 119, "unit": "U5 p.76", "topic": "Le fait divers 社会新闻/治安", "fr": "le / la témoin", "zh": "目击者、证人", "pg": "m", "level": "medium", "mn": "联想 témoignage（证词/见证）→ 做见证的人就是目击者", "ex": "La police interroge les témoins."}, {"id": 120, "unit": "U5 p.82", "topic": "L'urbanisme 城市规划", "fr": "l'agglomération (f.)", "zh": "城市群、都会区", "pg": "f", "level": "medium", "mn": "词根 glom-（团/球）→ 中心城市+周边城镇抱成一团 = 城市群/都会区", "ex": "L'agglomération de Toulouse s'agrandit."}, {"id": 121, "unit": "U5 p.82", "topic": "L'urbanisme 城市规划", "fr": "l'aménagement urbain (m.)", "zh": "城市整治、规划布局", "pg": "m", "level": "hard", "mn": "aménager（布置/规划）+ urbain（城市的）→ 城市空间规划", "ex": "Il faut repenser l'aménagement urbain."}, {"id": 122, "unit": "U5 p.82", "topic": "L'urbanisme 城市规划", "fr": "la disposition", "zh": "布局、排列", "pg": "f", "level": "easy", "mn": "英语同源：disposition（物体的摆放位置）", "ex": "J'aime bien la disposition des pièces."}, {"id": 123, "unit": "U5 p.82", "topic": "L'urbanisme 城市规划", "fr": "l'espace public (m.)", "zh": "公共空间", "pg": "m", "level": "easy", "mn": "英语同源：public space", "ex": "L'espace public appartient à tout le monde."}, {"id": 124, "unit": "U5 p.82", "topic": "L'urbanisme 城市规划", "fr": "faire construire", "zh": "找人建造（房屋）", "pg": "v", "level": "medium", "mn": "faire + inf. = 让别人做 → 请工程队盖房", "ex": "Ils veulent faire construire une maison."}, {"id": 125, "unit": "U5 p.82", "topic": "L'urbanisme 城市规划", "fr": "l'orientation (f.)", "zh": "朝向、方位", "pg": "f", "level": "easy", "mn": "英语同源：orientation（如 plein sud 正南朝向）", "ex": "Mon appartement a une orientation idéale."}, {"id": 126, "unit": "U5 p.82", "topic": "L'urbanisme 城市规划", "fr": "le terrain", "zh": "地皮、土地", "pg": "m", "level": "easy", "mn": "词根 terre（土地，英语 terrain）", "ex": "Il faut d'abord trouver un bon terrain."}, {"id": 127, "unit": "U5 p.82", "topic": "Les nuisances 城市公害", "fr": "le bouchon = l'embouteillage (m.)", "zh": "交通堵塞、塞车", "pg": "m", "level": "medium", "mn": "画面神联想：bouchon（红酒瓶塞）把路堵死了；embouteillage（装进瓶子 bouteille 里动弹不得）= 堵车！", "ex": "Il y a souvent des embouteillages le matin."}, {"id": 128, "unit": "U5 p.82", "topic": "Les nuisances 城市公害", "fr": "le bruit", "zh": "噪音", "pg": "m", "level": "easy", "mn": "高频基础词：faire du bruit 制造噪音", "ex": "Je ne supporte pas le bruit de la rue."}, {"id": 129, "unit": "U5 p.82", "topic": "Les nuisances 城市公害", "fr": "la foule = le monde", "zh": "人群、拥挤的人群", "pg": "f", "level": "medium", "mn": "beaucoup de monde = 很多人；la foule = 乌泱泱的人群", "ex": "Il y a trop de foule dans le métro."}, {"id": 130, "unit": "U5 p.82", "topic": "Les nuisances 城市公害", "fr": "la pollution de l'air / lumineuse / sonore", "zh": "空气 / 光 / 噪音污染", "pg": "f", "level": "easy", "mn": "lumineuse（光，luminous）；sonore（声音，sound）", "ex": "La pollution lumineuse empêche de dormir."}, {"id": 131, "unit": "U5 p.82", "topic": "Les nuisances 城市公害", "fr": "la saleté", "zh": "脏乱、污垢", "pg": "f", "level": "medium", "mn": "sale（脏的）+ -té → 脏乱", "ex": "Les habitants se plaignent de la saleté."}, {"id": 132, "unit": "U5 p.82", "topic": "Les nuisances 城市公害", "fr": "le tapage", "zh": "喧闹、夜间扰民", "pg": "m", "level": "hard", "mn": "taper（敲打）→ 叮当敲打吵翻天！固定词 tapage nocturne（夜间噪音扰民）", "ex": "Les voisins font du tapage tous les week-ends."}, {"id": 133, "unit": "U5 p.82", "topic": "Les nuisances 城市公害", "fr": "la vitesse", "zh": "车速、超速", "pg": "f", "level": "medium", "mn": "vite（快）→ vitesse（速度）", "ex": "La vitesse est limitée à 30 km/h."}, {"id": 134, "unit": "U5 p.82", "topic": "Les services 社区服务", "fr": "le cabinet médical", "zh": "诊所、医疗室", "pg": "m", "level": "easy", "mn": "法国私人医生的小诊所叫 cabinet médical", "ex": "J'ai rendez-vous au cabinet médical."}, {"id": 135, "unit": "U5 p.82", "topic": "Les services 社区服务", "fr": "la clinique", "zh": "私立医院、专科诊所", "pg": "f", "level": "easy", "mn": "英语同源：clinic", "ex": "La clinique se trouve près du parc."}, {"id": 136, "unit": "U5 p.82", "topic": "Les services 社区服务", "fr": "la crèche", "zh": "托儿所", "pg": "f", "level": "hard", "mn": "硬骨头！原意“马槽（婴儿床）”→ 托管小宝宝的地方 = 托儿所", "ex": "Il manque des places en crèche."}, {"id": 137, "unit": "U5 p.82", "topic": "Les services 社区服务", "fr": "le petit commerce", "zh": "街边小店、小商铺", "pg": "m", "level": "easy", "mn": "petit（小）+ commerce（商业）", "ex": "J'aime soutenir les petits commerces du quartier."}, {"id": 138, "unit": "U5 p.82", "topic": "Les services 社区服务", "fr": "la poste", "zh": "邮局", "pg": "f", "level": "easy", "mn": "注意阴性 la poste = 邮局（阳性 le poste = 岗位/收音机）", "ex": "Je vais à la poste envoyer un colis."}, {"id": 139, "unit": "U5 p.82", "topic": "Les services 社区服务", "fr": "la station-service", "zh": "加油站", "pg": "f", "level": "easy", "mn": "服务站 = 加油站（复数 stations-service）", "ex": "On s'arrête à la station-service."}, {"id": 140, "unit": "U5 p.82", "topic": "Le transport 交通工具", "fr": "l'aller-retour (m.)", "zh": "往返（车票/行程）", "pg": "m", "level": "easy", "mn": "aller（去）+ retour（回）= 往返", "ex": "Je voudrais un billet aller-retour."}, {"id": 141, "unit": "U5 p.82", "topic": "Le transport 交通工具", "fr": "la bicyclette = le vélo", "zh": "自行车", "pg": "f", "level": "easy", "mn": "同义成对记：la bicyclette (阴) = le vélo (阳)", "ex": "Je vais au travail à vélo."}, {"id": 142, "unit": "U5 p.82", "topic": "Le transport 交通工具", "fr": "le bus", "zh": "市内公交车", "pg": "m", "level": "easy", "mn": "对比：市内公交 le bus vs 城际长途大巴 le car", "ex": "Je prends le bus tous les matins."}, {"id": 143, "unit": "U5 p.82", "topic": "Le transport 交通工具", "fr": "le car", "zh": "长途大巴", "pg": "m", "level": "medium", "mn": "注意不是小汽车！法语 le car = 长途客车，小汽车是 la voiture", "ex": "Nous sommes partis en car."}, {"id": 144, "unit": "U5 p.82", "topic": "Le transport 交通工具", "fr": "le deux-roues", "zh": "两轮车", "pg": "m", "level": "easy", "mn": "deux（两）+ roues（轮子）→ 自行车/摩托/电动车统称", "ex": "Les deux-roues sont nombreux en ville."}, {"id": 145, "unit": "U5 p.82", "topic": "Le transport 交通工具", "fr": "l'engin motorisé (m.)", "zh": "机动车辆/设备", "pg": "m", "level": "medium", "mn": "engin（机械装置，像英语 engine）+ motorisé（装马达的）", "ex": "Les engins motorisés sont interdits ici."}, {"id": 146, "unit": "U5 p.82", "topic": "Le transport 交通工具", "fr": "le transport en commun", "zh": "公共交通", "pg": "m", "level": "easy", "mn": "en commun = 共同的 → 大家共乘的交通 = 公共交通", "ex": "Le réseau de transport en commun est efficace."}, {"id": 147, "unit": "U5 p.82", "topic": "Le transport 交通工具", "fr": "le véhicule", "zh": "车辆（总称）", "pg": "m", "level": "easy", "mn": "英语同源：vehicle", "ex": "Tous les véhicules doivent ralentir."}, {"id": 148, "unit": "U5 p.82", "topic": "Le transport 交通工具", "fr": "la voiture", "zh": "小汽车", "pg": "f", "level": "easy", "mn": "基础高频词", "ex": "Il y a trop de voitures en centre-ville."}, {"id": 149, "unit": "U5 p.82", "topic": "Les usagers 道路与交通设施", "fr": "l'artère (f.)", "zh": "交通主干道", "pg": "f", "level": "hard", "mn": "比喻助记：英语 artery（动脉）→ 城市的“大动脉”就是交通主干道！", "ex": "Les grandes artères sont bloquées."}, {"id": 150, "unit": "U5 p.82", "topic": "Les usagers 道路与交通设施", "fr": "l'autoroute urbaine (f.)", "zh": "城市快速路/高架高速", "pg": "f", "level": "easy", "mn": "autoroute（高速公路）+ urbaine（城市的）", "ex": "L'autoroute urbaine génère beaucoup de bruit."}, {"id": 151, "unit": "U5 p.82", "topic": "Les usagers 道路与交通设施", "fr": "la circulation", "zh": "交通、车流", "pg": "f", "level": "easy", "mn": "英语同源：circulation（血液/车辆的流通）", "ex": "La circulation est très dense aujourd'hui."}, {"id": 152, "unit": "U5 p.82", "topic": "Les usagers 道路与交通设施", "fr": "le conducteur, la conductrice", "zh": "驾驶员、司机", "pg": "m", "level": "easy", "mn": "conduire（驾驶）→ 驾驶的人", "ex": "Le conducteur doit respecter le code."}, {"id": 153, "unit": "U5 p.82", "topic": "Les usagers 道路与交通设施", "fr": "le / la cycliste", "zh": "骑自行车的人", "pg": "m", "level": "easy", "mn": "英语同源：cyclist", "ex": "Les cyclistes demandent plus de sécurité."}, {"id": 154, "unit": "U5 p.82", "topic": "Les usagers 道路与交通设施", "fr": "modérer la vitesse", "zh": "减速、控制车速", "pg": "v", "level": "easy", "mn": "英语同源：moderate the speed", "ex": "Il faut modérer sa vitesse près des écoles."}, {"id": 155, "unit": "U5 p.82", "topic": "Les usagers 道路与交通设施", "fr": "le passage piéton", "zh": "人行横道、斑马线", "pg": "m", "level": "medium", "mn": "passage（通道）+ piéton（行人，pied 脚）→ 行人过街通道", "ex": "Empruntez le passage piéton pour traverser."}, {"id": 156, "unit": "U5 p.82", "topic": "Les usagers 道路与交通设施", "fr": "le passager, la passagère", "zh": "乘客", "pg": "m", "level": "easy", "mn": "英语同源：passenger", "ex": "Quelques passagers ont été légèrement blessés."}, {"id": 157, "unit": "U5 p.82", "topic": "Les usagers 道路与交通设施", "fr": "le / la piéton(ne)", "zh": "行人", "pg": "m", "level": "medium", "mn": "词根 pied（脚）→ 靠双脚走路的人 = 行人", "ex": "Laisser de l'espace aux piétons."}, {"id": 158, "unit": "U5 p.82", "topic": "Les usagers 道路与交通设施", "fr": "la piste cyclable", "zh": "自行车道", "pg": "f", "level": "medium", "mn": "piste（赛道/专用道）+ cyclable（可骑车的）", "ex": "Je roule sur des pistes cyclables sécurisées."}, {"id": 159, "unit": "U5 p.82", "topic": "Les usagers 道路与交通设施", "fr": "la place de parking", "zh": "停车位", "pg": "f", "level": "easy", "mn": "place（位置）+ parking（停车）", "ex": "Il n'y a pas assez de places de parking."}, {"id": 160, "unit": "U5 p.82", "topic": "Les usagers 道路与交通设施", "fr": "le réseau", "zh": "网络、交通网", "pg": "m", "level": "medium", "mn": "高频词：le réseau de transport / les réseaux sociaux（社交网络）", "ex": "Le réseau de métro fonctionne très bien."}, {"id": 161, "unit": "U5 p.82", "topic": "Les usagers 道路与交通设施", "fr": "la route", "zh": "公路、道路", "pg": "f", "level": "easy", "mn": "英语同源：route", "ex": "La route est glissante."}, {"id": 162, "unit": "U5 p.82", "topic": "Les usagers 道路与交通设施", "fr": "la rue piétonne", "zh": "步行街", "pg": "f", "level": "easy", "mn": "rue（街道）+ piétonne（行人的，阴性双写 n+e）", "ex": "On ne peut pas circuler en voiture dans une rue piétonne."}, {"id": 163, "unit": "U5 p.82", "topic": "Les usagers 道路与交通设施", "fr": "le stationnement", "zh": "停车、泊车", "pg": "m", "level": "medium", "mn": "stationner（停放车辆）+ -ment → 停车", "ex": "Le stationnement est interdit ici."}, {"id": 164, "unit": "U5 p.82", "topic": "Les usagers 道路与交通设施", "fr": "le trottoir", "zh": "人行道", "pg": "m", "level": "medium", "mn": "trotter（小跑/快步走）→ 人走的路 = 人行道", "ex": "Les trottoirs ne sont pas assez larges."}, {"id": 165, "unit": "U5 p.82", "topic": "Les usagers 道路与交通设施", "fr": "le tunnel", "zh": "隧道", "pg": "m", "level": "easy", "mn": "英语同源：tunnel", "ex": "Construire un tunnel souterrain."}, {"id": 166, "unit": "U5 p.82", "topic": "Les usagers 道路与交通设施", "fr": "verbaliser", "zh": "开罚单、处以罚款", "pg": "v", "level": "hard", "mn": "硬骨头！procès-verbal（笔录/罚单）变动词 → 警察抄牌开罚单！", "ex": "La police va verbaliser les voitures mal garées."}, {"id": 167, "unit": "U6 p.90", "topic": "Préparer son voyage 准备旅行", "fr": "acheter le matériel", "zh": "购买装备/器材", "pg": "expr", "level": "easy", "mn": "matériel = 装备/器材（英语 material）", "ex": "Avant de partir, il faut acheter le matériel."}, {"id": 168, "unit": "U6 p.90", "topic": "Préparer son voyage 准备旅行", "fr": "arrêter son choix", "zh": "确定选择、拿定主意", "pg": "expr", "level": "medium", "mn": "画面：让犹豫不决的选择“停下来(arrêter)”→ 敲定！", "ex": "Nous avons arrêté notre choix sur la Grèce."}, {"id": 169, "unit": "U6 p.90", "topic": "Préparer son voyage 准备旅行", "fr": "choisir la destination", "zh": "选择目的地", "pg": "expr", "level": "easy", "mn": "英语同源：choose the destination", "ex": "Ils ont choisi leur destination d'été."}, {"id": 170, "unit": "U6 p.90", "topic": "Préparer son voyage 准备旅行", "fr": "l'équipement : la tente, le duvet, le matelas", "zh": "装备：帐篷、睡袋、防潮垫", "pg": "m", "level": "medium", "mn": "tente(tent 帐篷)，duvet(原意羽绒→羽绒睡袋)，matelas(mattress 床垫)", "ex": "N'oublie pas la tente et le duvet."}, {"id": 171, "unit": "U6 p.90", "topic": "Préparer son voyage 准备旅行", "fr": "établir l'itinéraire", "zh": "制定行程路线", "pg": "expr", "level": "easy", "mn": "établir (establish) + itinéraire (itinerary)", "ex": "Nous avons établi l'itinéraire sur la carte."}, {"id": 172, "unit": "U6 p.90", "topic": "Préparer son voyage 准备旅行", "fr": "mettre de l'argent de côté", "zh": "存钱、攒钱", "pg": "expr", "level": "medium", "mn": "画面：把钱放到一边(de côté)不动它 → 攒钱！", "ex": "Il met de l'argent de côté pour son voyage."}, {"id": 173, "unit": "U6 p.90", "topic": "Préparer son voyage 准备旅行", "fr": "opter pour", "zh": "选择（某方案）", "pg": "v", "level": "easy", "mn": "英语同源：opt for（必接介词 pour）", "ex": "J'ai opté pour le train de nuit."}, {"id": 174, "unit": "U6 p.90", "topic": "Préparer son voyage 准备旅行", "fr": "prendre / réserver un hôtel, une pension", "zh": "预订酒店、家庭旅馆", "pg": "expr", "level": "easy", "mn": "pension = 含餐的家庭小旅馆/民宿", "ex": "Nous n'avions pas réservé d'hôtel."}, {"id": 175, "unit": "U6 p.90", "topic": "Préparer son voyage 准备旅行", "fr": "privilégier", "zh": "优先考虑、更倾向于", "pg": "v", "level": "easy", "mn": "英语同源：privilege → 给某事优先权 = 优先选择", "ex": "Je privilégie les transports écologiques."}, {"id": 176, "unit": "U6 p.90", "topic": "Se déplacer 出行与移动", "fr": "être sur les chemins", "zh": "在路上、徒步中", "pg": "expr", "level": "easy", "mn": "chemin = 小路/道路", "ex": "Ils sont sur les chemins depuis trois mois."}, {"id": 177, "unit": "U6 p.90", "topic": "Se déplacer 出行与移动", "fr": "faire le tour d'une ville ou d'un pays", "zh": "游遍一座城或一个国家", "pg": "expr", "level": "easy", "mn": "faire le tour de = 逛完一圈/游遍", "ex": "On ne peut pas faire le tour de cette ville en un jour."}, {"id": 178, "unit": "U6 p.90", "topic": "Se déplacer 出行与移动", "fr": "faire un bivouac = bivouaquer", "zh": "露营、野外宿营", "pg": "v", "level": "hard", "mn": "硬骨头！bivouac（英语同源，野外临时露营看星星）", "ex": "Pendant ce trek, il est prévu de bivouaquer."}, {"id": 179, "unit": "U6 p.90", "topic": "Se déplacer 出行与移动", "fr": "faire un circuit", "zh": "环线游、跟团/主题游", "pg": "expr", "level": "easy", "mn": "英语同源：circuit（绕一圈的旅游线路）", "ex": "L'agence propose un circuit de huit jours."}, {"id": 180, "unit": "U6 p.90", "topic": "Se déplacer 出行与移动", "fr": "faire un périple", "zh": "进行长途跋涉/远游", "pg": "expr", "level": "hard", "mn": "希腊词根 peri-（绕着）→ 漫长而充满故事的大远征/远游", "ex": "Ils ont fait un grand périple en Asie."}, {"id": 181, "unit": "U6 p.90", "topic": "Se déplacer 出行与移动", "fr": "parcourir", "zh": "走过、跨越（距离）", "pg": "v", "level": "medium", "mn": "par-（穿过）+ courir（跑）→ 跑遍/走过多少公里", "ex": "Il a parcouru des centaines de kilomètres."}, {"id": 182, "unit": "U6 p.90", "topic": "Se déplacer 出行与移动", "fr": "partir / être sur les routes", "zh": "上路、踏上旅途", "pg": "expr", "level": "easy", "mn": "sur les routes = 在公路上/旅途中", "ex": "Ils sont partis sur les routes d'Europe."}, {"id": 183, "unit": "U6 p.90", "topic": "Se déplacer 出行与移动", "fr": "prendre un chemin de traverse", "zh": "走捷径、抄近道", "pg": "expr", "level": "hard", "mn": "画面：横穿(traverser)过去的小路(chemin) → 抄近道省时间！", "ex": "Le guide nous a fait prendre un chemin de traverse."}, {"id": 184, "unit": "U6 p.90", "topic": "Se déplacer 出行与移动", "fr": "traverser une ville, un pays", "zh": "穿越城市、国家", "pg": "v", "level": "easy", "mn": "英语同源：traverse", "ex": "Nous avons traversé le pays en train."}, {"id": 185, "unit": "U6 p.90", "topic": "Vivre une expérience 体验旅行", "fr": "demander l'hospitalité", "zh": "请求借宿/款待", "pg": "expr", "level": "easy", "mn": "英语同源：hospitality（好客/款待）", "ex": "Les voyageurs ont demandé l'hospitalité."}, {"id": 186, "unit": "U6 p.90", "topic": "Vivre une expérience 体验旅行", "fr": "le dépaysement", "zh": "异乡感、耳目一新的感觉", "pg": "m", "level": "hard", "mn": "超美法语词！dé-（离开）+ pays（家乡/国家）→ 离开熟悉环境带来的新鲜异乡感！", "ex": "J'adore le dépaysement quand je voyage."}, {"id": 187, "unit": "U6 p.90", "topic": "Vivre une expérience 体验旅行", "fr": "la manière de se comporter", "zh": "行为举止、处事方式", "pg": "expr", "level": "easy", "mn": "manière（方式）+ se comporter（表现/举止）", "ex": "Observer la manière de se comporter des habitants."}, {"id": 188, "unit": "U6 p.90", "topic": "Vivre une expérience 体验旅行", "fr": "être marqué(e) par", "zh": "被……深深打动/留下深刻印象", "pg": "expr", "level": "easy", "mn": "marquer（留下印记，英语 mark）→ 心里留下烙印", "ex": "Elle a été marquée par leur gentillesse."}, {"id": 189, "unit": "U6 p.90", "topic": "Vivre une expérience 体验旅行", "fr": "le moment d'exception", "zh": "非凡时刻、绝佳瞬间", "pg": "m", "level": "easy", "mn": "moment（时刻）+ exception（例外/非凡）", "ex": "Coucher de soleil : un moment d'exception."}, {"id": 190, "unit": "U6 p.90", "topic": "Vivre une expérience 体验旅行", "fr": "réjouissant(e)", "zh": "令人欣喜的、愉快的", "pg": "expr", "level": "medium", "mn": "词根 joie（喜悦，英语 joy）→ 让人欢喜的", "ex": "C'est une expérience très réjouissante."}, {"id": 191, "unit": "U6 p.90", "topic": "Vivre une expérience 体验旅行", "fr": "se souvenir", "zh": "记得、回忆起", "pg": "v", "level": "easy", "mn": "高频代动词：se souvenir de qch（记得某事）", "ex": "Je me souviens encore de ce paysage."}, {"id": 192, "unit": "U6 p.90", "topic": "Vivre une expérience 体验旅行", "fr": "le souvenir de voyage", "zh": "旅行回忆 / 旅行纪念品", "pg": "m", "level": "easy", "mn": "英语直接借用了法语词 souvenir！", "ex": "J'ai rapporté un joli souvenir de voyage."}, {"id": 193, "unit": "U6 p.90", "topic": "Vivre une expérience 体验旅行", "fr": "vivre une aventure", "zh": "经历一次冒险", "pg": "expr", "level": "easy", "mn": "英语同源：live an adventure", "ex": "Ils veulent vivre une vraie aventure."}, {"id": 194, "unit": "U6 p.90", "topic": "Expressions 旅行地道表达", "fr": "attraper le virus du voyage", "zh": "爱上旅行、染上“旅行瘾”", "pg": "expr", "level": "medium", "mn": "画面：像感冒一样“染上(attraper)旅行病毒(virus)”→ 停不下来！", "ex": "Elle a attrapé le virus du voyage très jeune."}, {"id": 195, "unit": "U6 p.90", "topic": "Expressions 旅行地道表达", "fr": "C'est chouette !", "zh": "太棒了！真不错！（口语）", "pg": "expr", "level": "medium", "mn": "chouette 原意“猫头鹰”，口语里就是“超赞/真棒”！", "ex": "Tu pars en Italie ? C'est chouette !"}, {"id": 196, "unit": "U6 p.90", "topic": "Expressions 旅行地道表达", "fr": "donner le goût de voyager", "zh": "激发对旅行的兴趣", "pg": "expr", "level": "easy", "mn": "goût = 口味/兴趣 → 给某人旅行的胃口", "ex": "Ses parents lui ont donné le goût de voyager."}, {"id": 197, "unit": "U6 p.90", "topic": "Expressions 旅行地道表达", "fr": "à couper le souffle", "zh": "令人叹为观止、美得令人窒息", "pg": "expr", "level": "hard", "mn": "必考短语！couper（切断）+ souffle（呼吸）→ 美到屏住呼吸（英语 breathtaking）", "ex": "Ce paysage est à couper le souffle !"}, {"id": 198, "unit": "U6 p.90", "topic": "Expressions 旅行地道表达", "fr": "être un(e) accro de voyages (fam.)", "zh": "是个旅行迷/旅行狂", "pg": "expr", "level": "medium", "mn": "accro = accroc/accroché（像钩子一样钩住上瘾的人）→ 超级上瘾的迷", "ex": "C'est une vraie accro de voyages."}, {"id": 199, "unit": "U6 p.90", "topic": "Expressions 旅行地道表达", "fr": "Roulez jeunesse !", "zh": "走着！出发吧！（轻松口语）", "pg": "expr", "level": "hard", "mn": "经典法语口语：rouler（滚动/开车）+ jeunesse（年轻人）→ 走起，出发！", "ex": "Tout le monde est prêt ? Roulez jeunesse !"}, {"id": 200, "unit": "U6 p.90", "topic": "Expressions 旅行地道表达", "fr": "tomber amoureux(-euse) d'un lieu, d'une activité", "zh": "爱上某个地方/活动", "pg": "expr", "level": "easy", "mn": "tomber amoureux de = 坠入爱河（必接介词 de）", "ex": "Je suis tombé amoureux de cette île."}, {"id": 201, "unit": "U6 p.90", "topic": "Expressions 旅行地道表达", "fr": "voir du pays", "zh": "见世面、四处游历", "pg": "expr", "level": "medium", "mn": "直译：看看不同的地方/国家 → 出去见世面！", "ex": "Il avait envie de voir du pays."}, {"id": 202, "unit": "U6 p.96", "topic": "Le voyage sur terre 陆路旅行", "fr": "la carte routière", "zh": "公路地图", "pg": "f", "level": "easy", "mn": "carte（地图）+ routière（公路的，来自 route）", "ex": "Nous utilisons une carte routière."}, {"id": 203, "unit": "U6 p.96", "topic": "Le voyage sur terre 陆路旅行", "fr": "le ferroviaire", "zh": "铁路（行业/运输）", "pg": "m", "level": "medium", "mn": "fer（铁）+ voie（路）→ 铁道/铁路运输", "ex": "Le secteur ferroviaire se développe."}, {"id": 204, "unit": "U6 p.96", "topic": "Le voyage sur terre 陆路旅行", "fr": "pédaler", "zh": "踩踏板、骑车", "pg": "v", "level": "easy", "mn": "英语同源：pedal", "ex": "Il faut pédaler fort dans la montée."}, {"id": 205, "unit": "U6 p.96", "topic": "Le voyage sur terre 陆路旅行", "fr": "rouler toute la nuit", "zh": "连夜开车/赶路", "pg": "expr", "level": "easy", "mn": "rouler（开车行驶）+ toute la nuit（整夜）", "ex": "Nous avons roulé toute la nuit."}, {"id": 206, "unit": "U6 p.96", "topic": "Le voyage sur terre 陆路旅行", "fr": "le TGV", "zh": "法国高速列车", "pg": "m", "level": "easy", "mn": "缩写：Train à Grande Vitesse（大速度列车）", "ex": "Paris-Lyon en TGV dure 2 heures."}, {"id": 207, "unit": "U6 p.96", "topic": "Le voyage sur terre 陆路旅行", "fr": "le train (de nuit)", "zh": "（夜间）火车", "pg": "m", "level": "easy", "mn": "基础词：train de nuit 夕发朝至夜火车", "ex": "J'aime prendre le train de nuit."}, {"id": 208, "unit": "U6 p.96", "topic": "Le voyage sur terre 陆路旅行", "fr": "le trajet en correspondance", "zh": "需换乘的行程", "pg": "m", "level": "medium", "mn": "correspondance = 换乘（地铁/火车站常见标牌！）", "ex": "C'est un trajet en correspondance."}, {"id": 209, "unit": "U6 p.96", "topic": "Le voyage sur terre 陆路旅行", "fr": "le vélo solaire", "zh": "太阳能自行车", "pg": "m", "level": "easy", "mn": "vélo（自行车）+ solaire（太阳能的，英语 solar）", "ex": "Il traverse l'Europe en vélo solaire."}, {"id": 210, "unit": "U6 p.96", "topic": "Le voyage sur terre 陆路旅行", "fr": "la voiture couchette", "zh": "卧铺车厢", "pg": "f", "level": "medium", "mn": "火车的车厢叫 voiture；coucher（躺下睡）→ 卧铺车厢", "ex": "J'ai réservé une place en voiture couchette."}, {"id": 211, "unit": "U6 p.96", "topic": "Le voyage (ciel et mer) 空海旅行", "fr": "la compagnie aérienne", "zh": "航空公司", "pg": "f", "level": "easy", "mn": "compagnie（公司）+ aérienne（航空的，来自 air）", "ex": "J'ai contacté la compagnie aérienne."}, {"id": 212, "unit": "U6 p.96", "topic": "Le voyage (ciel et mer) 空海旅行", "fr": "le décollage de fusée", "zh": "火箭发射/起飞", "pg": "m", "level": "hard", "mn": "décoller（原意：撕下胶水 coller → 脱离地面 = 起飞！）；fusée = 火箭", "ex": "Juste avant le décollage, attachez vos ceintures."}, {"id": 213, "unit": "U6 p.96", "topic": "Le voyage (ciel et mer) 空海旅行", "fr": "l'espace (m.)", "zh": "太空、空间", "pg": "m", "level": "easy", "mn": "英语同源：space（注意阳性）", "ex": "Elle rêve de voyager dans l'espace."}, {"id": 214, "unit": "U6 p.96", "topic": "Le voyage (ciel et mer) 空海旅行", "fr": "faire le voyage en avion", "zh": "乘飞机旅行", "pg": "expr", "level": "easy", "mn": "基础表达：en avion 坐飞机", "ex": "Nous faisons le voyage en avion."}, {"id": 215, "unit": "U6 p.96", "topic": "Le voyage (ciel et mer) 空海旅行", "fr": "la ligne aérienne", "zh": "航线", "pg": "f", "level": "easy", "mn": "ligne（线）+ aérienne（空中的）", "ex": "Une nouvelle ligne aérienne a ouvert."}, {"id": 216, "unit": "U6 p.96", "topic": "Le voyage (ciel et mer) 空海旅行", "fr": "la nacelle", "zh": "（热气球的）吊篮", "pg": "f", "level": "hard", "mn": "硬骨头！原意“小船”→ 挂在热气球下面载人的小篮子", "ex": "Les passagers montent dans la nacelle."}, {"id": 217, "unit": "U6 p.96", "topic": "Le voyage (ciel et mer) 空海旅行", "fr": "naviguer", "zh": "航行", "pg": "v", "level": "easy", "mn": "英语同源：navigate", "ex": "Ils naviguent sur la Méditerranée."}, {"id": 218, "unit": "U6 p.96", "topic": "Le voyage (ciel et mer) 空海旅行", "fr": "s'envoler", "zh": "起飞、飞走", "pg": "v", "level": "easy", "mn": "en- + voler（飞）→ 飞上天", "ex": "L'avion s'envole vers Montréal."}, {"id": 219, "unit": "U6 p.96", "topic": "Le voyage (ciel et mer) 空海旅行", "fr": "le tourisme spatial", "zh": "太空旅游", "pg": "m", "level": "easy", "mn": "spatial = 太空的（来自 espace）", "ex": "Le tourisme spatial coûte très cher."}, {"id": 220, "unit": "U6 p.96", "topic": "Le voyage (ciel et mer) 空海旅行", "fr": "le voilier", "zh": "帆船", "pg": "m", "level": "medium", "mn": "voile（船帆）+ -ier → 靠帆航行的船 = 帆船", "ex": "Traverser l'océan en voilier."}, {"id": 221, "unit": "U6 p.96", "topic": "Le voyage (ciel et mer) 空海旅行", "fr": "le vol (intérieur)", "zh": "（国内）航班", "pg": "m", "level": "easy", "mn": "voler（飞）的名词 le vol（航班）；intérieur = 国内的", "ex": "Son vol a été retardé."}, {"id": 222, "unit": "U6 p.96", "topic": "Le voyage (ciel et mer) 空海旅行", "fr": "le vol en ballon = en montgolfière", "zh": "热气球飞行", "pg": "m", "level": "hard", "mn": "历史典故：法国孟格菲兄弟(Montgolfier)发明了热气球，所以热气球叫 montgolfière！", "ex": "Un tour en montgolfière au-dessus de la Loire."}, {"id": 223, "unit": "U6 p.96", "topic": "Organiser le voyage 组织行程", "fr": "l'infrastructure touristique (f.)", "zh": "旅游基础设施", "pg": "f", "level": "easy", "mn": "英语同源：tourist infrastructure", "ex": "Le pays modernise son infrastructure touristique."}, {"id": 224, "unit": "U6 p.96", "topic": "Organiser le voyage 组织行程", "fr": "planifier (le voyage)", "zh": "规划（行程）", "pg": "v", "level": "easy", "mn": "英语同源：plan", "ex": "J'aime bien planifier mon voyage."}, {"id": 225, "unit": "U6 p.96", "topic": "Organiser le voyage 组织行程", "fr": "le prestataire touristique", "zh": "旅游服务商", "pg": "m", "level": "hard", "mn": "prestation（提供的服务）→ 提供服务的商家 = 服务商", "ex": "Elles sont ravies de ce prestataire touristique."}, {"id": 226, "unit": "U6 p.96", "topic": "Organiser le voyage 组织行程", "fr": "réserver à l'avance", "zh": "提前预订", "pg": "expr", "level": "easy", "mn": "à l'avance = 提前", "ex": "Mieux vaut réserver à l'avance."}, {"id": 227, "unit": "U6 p.96", "topic": "Organiser le voyage 组织行程", "fr": "sur réservation", "zh": "需预约（才能参观）", "pg": "expr", "level": "medium", "mn": "固定搭配：se faire sur réservation（仅限预约）", "ex": "Cette visite se fait uniquement sur réservation."}, {"id": 228, "unit": "U6 p.96", "topic": "Apprécier 欣赏与沉浸", "fr": "arpenter", "zh": "大步走遍、踱步游览", "pg": "v", "level": "hard", "mn": "硬骨头！原意“用步子丈量土地”→ 用脚步丈量/走遍大街小巷", "ex": "Nous avons arpenté les rues de Lyon."}, {"id": 229, "unit": "U6 p.96", "topic": "Apprécier 欣赏与沉浸", "fr": "contempler", "zh": "凝视、静静欣赏", "pg": "v", "level": "easy", "mn": "英语同源：contemplate", "ex": "Contempler le coucher de soleil."}, {"id": 230, "unit": "U6 p.96", "topic": "Apprécier 欣赏与沉浸", "fr": "flâner", "zh": "闲逛、漫步", "pg": "v", "level": "hard", "mn": "法国文化灵魂词！无目的地悠闲漫步（英语也直接借用了 flâneur）", "ex": "Prendre le temps de flâner au bord de la Seine."}, {"id": 231, "unit": "U6 p.96", "topic": "Apprécier 欣赏与沉浸", "fr": "l'immersion (f.)", "zh": "沉浸、深入体验", "pg": "f", "level": "easy", "mn": "英语同源：immersion", "ex": "Une immersion totale dans la culture."}, {"id": 232, "unit": "U6 p.96", "topic": "Apprécier 欣赏与沉浸", "fr": "s'émerveiller", "zh": "惊叹、赞叹不已", "pg": "v", "level": "medium", "mn": "词根 merveille（奇迹，英语 marvel）→ 看到奇迹般的美景而惊叹", "ex": "On s'émerveille devant la nature."}, {"id": 233, "unit": "U6 p.96", "topic": "Apprécier 欣赏与沉浸", "fr": "s'immerger", "zh": "沉浸于、融入", "pg": "v", "level": "easy", "mn": "英语同源：immerse oneself", "ex": "S'immerger dans la vie locale."}, {"id": 234, "unit": "U6 p.96", "topic": "Partir à l'aventure 踏上冒险", "fr": "l'aventurier(-ière)", "zh": "冒险家、探险者", "pg": "m", "level": "easy", "mn": "英语同源：adventurer", "ex": "C'est un véritable aventurier."}, {"id": 235, "unit": "U6 p.96", "topic": "Partir à l'aventure 踏上冒险", "fr": "découvrir", "zh": "发现、探索", "pg": "v", "level": "easy", "mn": "英语同源：discover", "ex": "Découvrir des régions inconnues."}, {"id": 236, "unit": "U6 p.96", "topic": "Partir à l'aventure 踏上冒险", "fr": "l'expédition (f.)", "zh": "远征、探险队", "pg": "f", "level": "easy", "mn": "英语同源：expedition", "ex": "Partir en expédition dans le désert."}, {"id": 237, "unit": "U6 p.96", "topic": "Partir à l'aventure 踏上冒险", "fr": "l'exploration (f.)", "zh": "探索、考察", "pg": "f", "level": "easy", "mn": "英语同源：exploration", "ex": "L'exploration urbaine (urbex)."}, {"id": 238, "unit": "U6 p.96", "topic": "Partir à l'aventure 踏上冒险", "fr": "faire une balade", "zh": "散步、短途出游", "pg": "expr", "level": "medium", "mn": "注意单写 l 是散步 balade（双写 l 是叙事诗 ballade）", "ex": "On fait une balade en forêt ?"}, {"id": 239, "unit": "U6 p.96", "topic": "Partir à l'aventure 踏上冒险", "fr": "franchir des barrières", "zh": "跨越障碍/界限", "pg": "expr", "level": "medium", "mn": "franchir（跨越）+ barrière（屏障，英语 barrier）", "ex": "Voyager aide à franchir des barrières culturelles."}, {"id": 240, "unit": "U6 p.96", "topic": "Partir à l'aventure 踏上冒险", "fr": "hors des sentiers battus", "zh": "另辟蹊径、远离常规路线", "pg": "expr", "level": "hard", "mn": "必考地道短语！hors de（在……之外）+ sentiers battus（被踩烂的小路）= 不走寻常路（off the beaten track）", "ex": "J'aime voyager hors des sentiers battus."}, {"id": 241, "unit": "U6 p.96", "topic": "Partir à l'aventure 踏上冒险", "fr": "l'odyssée (f.)", "zh": "漫长曲折的历险（奥德赛）", "pg": "f", "level": "easy", "mn": "荷马史诗《奥德赛》Odyssey，引申为史诗级漫长旅程", "ex": "Leur voyage a été une vraie odyssée."}, {"id": 242, "unit": "U6 p.96", "topic": "Partir à l'aventure 踏上冒险", "fr": "se lancer dans un tour de France", "zh": "开启环法之旅", "pg": "expr", "level": "medium", "mn": "se lancer dans = 投身于/开启（某项大挑战）", "ex": "Il s'est lancé dans un tour de France à vélo."}, {"id": 243, "unit": "U6 p.96", "topic": "Le tourisme et l'écologie 旅游与生态", "fr": "l'écotourisme (m.)", "zh": "生态旅游", "pg": "m", "level": "easy", "mn": "英语同源：ecotourism", "ex": "L'écotourisme respecte la biodiversité."}, {"id": 244, "unit": "U6 p.96", "topic": "Le tourisme et l'écologie 旅游与生态", "fr": "l'impact environnemental (m.)", "zh": "对环境的影响", "pg": "m", "level": "easy", "mn": "英语同源：environmental impact", "ex": "Réduire l'impact environnemental des voyages."}, {"id": 245, "unit": "U6 p.96", "topic": "Le tourisme et l'écologie 旅游与生态", "fr": "préserver un site", "zh": "保护景点/遗址", "pg": "v", "level": "easy", "mn": "英语同源：preserve a site", "ex": "Il faut préserver ce site naturel."}, {"id": 246, "unit": "U6 p.96", "topic": "Le tourisme et l'écologie 旅游与生态", "fr": "le slow tourisme ≠ le tourisme de masse", "zh": "慢旅游 ≠ 大众旅游", "pg": "m", "level": "easy", "mn": "反义成对记！slow（慢逛）≠ masse（大规模扎堆打卡）", "ex": "Je préfère le slow tourisme au tourisme de masse."}, {"id": 247, "unit": "U6 p.96", "topic": "Le tourisme et l'écologie 旅游与生态", "fr": "le tourisme vert", "zh": "绿色旅游、生态旅游", "pg": "m", "level": "easy", "mn": "vert = 绿色/环保的", "ex": "Le tourisme vert gagne en popularité."}, {"id": 248, "unit": "U6 p.96", "topic": "La localisation 方位与位置", "fr": "à deux pas (de)", "zh": "咫尺之遥、离……很近", "pg": "expr", "level": "medium", "mn": "画面：走两步(deux pas)就到 → 超级近！", "ex": "Il y a un grand parc à deux pas de chez nous."}, {"id": 249, "unit": "U6 p.96", "topic": "La localisation 方位与位置", "fr": "à notre porte", "zh": "就在我们家门口", "pg": "expr", "level": "easy", "mn": "porte（门）→ 就在家门口，不用走远", "ex": "La nature est à notre porte."}, {"id": 250, "unit": "U6 p.96", "topic": "La localisation 方位与位置", "fr": "au bout du monde", "zh": "在天涯海角、世界尽头", "pg": "expr", "level": "medium", "mn": "bout（尽头）+ monde（世界）→ 天涯海角", "ex": "Pourquoi partir au bout du monde ?"}, {"id": 251, "unit": "U6 p.96", "topic": "La localisation 方位与位置", "fr": "au coin de la rue", "zh": "在街角", "pg": "expr", "level": "easy", "mn": "coin（角落）+ rue（街）", "ex": "La boulangerie est au coin de la rue."}, {"id": 252, "unit": "U6 p.96", "topic": "La localisation 方位与位置", "fr": "au sommet", "zh": "在山顶/顶端", "pg": "expr", "level": "easy", "mn": "英语同源：summit（峰会/顶峰）", "ex": "La vue au sommet est magnifique."}, {"id": 253, "unit": "U6 p.96", "topic": "La localisation 方位与位置", "fr": "de long en large", "zh": "纵横、彻头彻尾、到处", "pg": "expr", "level": "hard", "mn": "画面：从长(long)到宽(large)横竖走个遍 → 逛遍每个角落！", "ex": "Nous avons exploré ce quartier de long en large."}, {"id": 254, "unit": "U6 p.96", "topic": "La localisation 方位与位置", "fr": "d'en haut", "zh": "从高处、从上面", "pg": "expr", "level": "medium", "mn": "haut（高）→ 从高处往下看", "ex": "La vue d'en haut est à couper le souffle !"}, {"id": 255, "unit": "U6 p.96", "topic": "La localisation 方位与位置", "fr": "le lointain", "zh": "远方", "pg": "m", "level": "medium", "mn": "loin（远）的名词形式：dans le lointain 在远方", "ex": "On aperçoit les montagnes dans le lointain."}, {"id": 256, "unit": "U6 p.96", "topic": "La localisation 方位与位置", "fr": "le long de", "zh": "沿着……", "pg": "expr", "level": "easy", "mn": "英语 along → 沿着河岸/运河", "ex": "Se promener le long des canaux."}, {"id": 257, "unit": "U6 p.96", "topic": "La localisation 方位与位置", "fr": "passer à travers", "zh": "穿过、穿越", "pg": "expr", "level": "medium", "mn": "à travers = 穿过（森林/人群）", "ex": "Pour trouver la cascade, il faut passer à travers la forêt."}, {"id": 258, "unit": "U6 p.96", "topic": "La localisation 方位与位置", "fr": "la proximité", "zh": "邻近、附近", "pg": "f", "level": "easy", "mn": "英语同源：proximity（à proximité de 在……附近）", "ex": "Des commerces à proximité."}, {"id": 259, "unit": "U6 p.96", "topic": "La localisation 方位与位置", "fr": "sur les hauteurs de", "zh": "在……的高处/山坡上", "pg": "expr", "level": "medium", "mn": "hauteurs（高地，注意 h aspiré 不联诵！）", "ex": "Il séjourne sur les hauteurs de la ville."}];
+const STORAGE_KEY = "xd25_fr_vocab_progress_v1";
+
+let progress = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); // { id: 'good' | 'hard' | 'again' }
+let mode = "flash"; // flash | quiz | mask
+let unitFilter = "ALL";
+let levelFilter = "ALL";
+let frToZh = true;
+let maskType = "zh";
+let deck = [];
+let idx = 0;
+let flipped = false;
+let quizStreak = 0;
+let currentQuizItem = null;
+let quizAnswered = false;
+
+function saveProgress() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+  updateStats();
+}
+
+function updateStats() {
+  const mastered = ALL_VOCAB.filter(v => progress[v.id] === "good").length;
+  const review = ALL_VOCAB.filter(v => progress[v.id] === "again" || progress[v.id] === "hard").length;
+  document.getElementById("statTotal").textContent = `当前筛选：${deck.length} / ${ALL_VOCAB.length} 词`;
+  document.getElementById("statMastered").textContent = `已秒懂：${mastered}`;
+  document.getElementById("statReview").textContent = `待攻克/错词：${review}`;
+}
+
+function rebuildDeck() {
+  deck = ALL_VOCAB.filter(v => {
+    if (unitFilter !== "ALL" && v.unit !== unitFilter) return false;
+    if (levelFilter === "review") return progress[v.id] !== "good";
+    if (levelFilter !== "ALL" && v.level !== levelFilter) return false;
+    return true;
+  });
+  idx = 0;
+  flipped = false;
+  updateStats();
+  render();
+}
+
+function shuffleDeck() {
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  idx = 0;
+  flipped = false;
+  render();
+}
+
+function setMode(m) {
+  mode = m;
+  ["flash", "quiz", "mask"].forEach(x => {
+    document.getElementById("tab-" + x).classList.toggle("active", x === m);
+    document.getElementById("view-" + x).classList.toggle("hidden", x !== m);
+  });
+  render();
+}
+
+function setUnit(u) {
+  unitFilter = u;
+  document.querySelectorAll("[data-unit]").forEach(b => b.classList.toggle("active", b.dataset.unit === u));
+  rebuildDeck();
+}
+
+function setLevel(l) {
+  levelFilter = l;
+  document.querySelectorAll("[data-lvl]").forEach(b => b.classList.toggle("active", b.dataset.lvl === l));
+  rebuildDeck();
+}
+
+function toggleDir() {
+  frToZh = !frToZh;
+  document.getElementById("btnDir").textContent = frToZh ? "方向：法 → 中" : "方向：中 → 法";
+  flipped = false;
+  render();
+}
+
+function resetProgress() {
+  if (!confirm("确定要清空所有背词掌握记录吗？")) return;
+  progress = {};
+  saveProgress();
+  rebuildDeck();
+}
+
+function speakFr(text, ev) {
+  if (ev) ev.stopPropagation();
+  if (!("speechSynthesis" in window)) return alert("当前浏览器不支持语音朗读");
+  window.speechSynthesis.cancel();
+  // Clean parenthetical hints like (比利时) or (m.) before speaking
+  const clean = text.replace(/（.*?）|\(.*?\)|≠|=/g, " ").replace(/\s+/g, " ").trim();
+  const u = new SpeechSynthesisUtterance(clean);
+  u.lang = "fr-FR";
+  u.rate = 0.92;
+  window.speechSynthesis.speak(u);
+}
+
+function posBadge(pg) {
+  if (pg === "m") return ["阳性 m.", "tag-m"];
+  if (pg === "f") return ["阴性 f.", "tag-f"];
+  if (pg === "v") return ["动词 v.", "tag-v"];
+  return ["短语/其他", "tag-expr"];
+}
+
+function lvlBadge(l) {
+  if (l === "hard") return ["🔥 硬骨头", "tag-hard"];
+  if (l === "medium") return ["⚡ 高频", "tag-medium"];
+  return ["✅ 同源秒杀", "tag-easy"];
+}
+
+function render() {
+  if (mode === "flash") renderFlash();
+  else if (mode === "quiz") renderQuiz();
+  else renderMask();
+}
+
+function renderFlash() {
+  if (!deck.length) {
+    document.getElementById("fcFront").innerHTML = "<div class='word-zh'>🎉 当前筛选下的单词已全部掌握！</div>";
+    document.getElementById("fcBack").classList.add("hidden");
+    document.getElementById("fcIndex").textContent = "0 / 0";
+    return;
+  }
+  const item = deck[idx];
+  const [pText, pCls] = posBadge(item.pg);
+  const [lText, lCls] = lvlBadge(item.level);
+  document.getElementById("fcUnit").textContent = item.unit;
+  const posEl = document.getElementById("fcPos");
+  posEl.textContent = pText; posEl.className = "tag " + pCls;
+  const lvlEl = document.getElementById("fcLvl");
+  lvlEl.textContent = lText; lvlEl.className = "tag " + lCls;
+  document.getElementById("fcIndex").textContent = `${idx + 1} / ${deck.length}`;
+  document.getElementById("fcTopic").textContent = item.topic;
+
+  const frHtml = `<div class="word-fr">${item.fr}</div>
+    <button class="speak-btn" onclick="speakFr('${item.fr.replace(/'/g, "\\'")}', event)">🔊 听法语发音</button>`;
+  const zhHtml = `<div class="word-zh">${item.zh}</div>`;
+  const extraHtml = `
+    <div class="mnemonic-box">💡 <strong>助记口诀：</strong>${item.mn}</div>
+    <div class="example-box">
+      <span>📝 <em>${item.ex}</em></span>
+      <button class="speak-btn" style="padding:4px 10px;font-size:12px;" onclick="speakFr('${item.ex.replace(/'/g, "\\'")}', event)">🔊 例句</button>
+    </div>`;
+
+  if (frToZh) {
+    document.getElementById("fcFront").innerHTML = frHtml;
+    document.getElementById("fcBack").innerHTML = zhHtml + extraHtml;
+  } else {
+    document.getElementById("fcFront").innerHTML = zhHtml;
+    document.getElementById("fcBack").innerHTML = frHtml + extraHtml;
+  }
+  document.getElementById("fcBack").classList.toggle("hidden", !flipped);
+  document.getElementById("fcHint").textContent = flipped ? "选一个掌握程度进入下一张 👇" : "点击卡片或按【空格】查看释义与助记口诀";
+}
+
+function flipCard() {
+  if (!deck.length) return;
+  flipped = !flipped;
+  document.getElementById("fcBack").classList.toggle("hidden", !flipped);
+  document.getElementById("fcHint").textContent = flipped ? "选一个掌握程度进入下一张 👇" : "点击卡片或按【空格】查看释义与助记口诀";
+}
+
+function rateCard(status) {
+  if (!deck.length) return;
+  const item = deck[idx];
+  progress[item.id] = status;
+  saveProgress();
+  // If user clicked 'again', re-insert 3 cards later in this session for active recall!
+  if (status === "again" && deck.length > 2) {
+    const insertAt = Math.min(idx + 4, deck.length);
+    deck.splice(insertAt, 0, item);
+  }
+  nextCard();
+}
+
+function nextCard() {
+  if (!deck.length) return;
+  idx = (idx + 1) % deck.length;
+  flipped = false;
+  renderFlash();
+}
+
+function prevCard() {
+  if (!deck.length) return;
+  idx = (idx - 1 + deck.length) % deck.length;
+  flipped = false;
+  renderFlash();
+}
+
+// Quiz Mode
+function renderQuiz() {
+  if (!deck.length) {
+    document.getElementById("qPrompt").textContent = "🎉 当前筛选为空！";
+    document.getElementById("qOptions").innerHTML = "";
+    return;
+  }
+  quizAnswered = false;
+  currentQuizItem = deck[Math.floor(Math.random() * deck.length)];
+  const [lText, lCls] = lvlBadge(currentQuizItem.level);
+  document.getElementById("qUnit").textContent = currentQuizItem.unit + " · " + currentQuizItem.topic;
+  const ql = document.getElementById("qLvl");
+  ql.textContent = lText; ql.className = "tag " + lCls;
+  document.getElementById("qScore").textContent = `连对：${quizStreak}`;
+  document.getElementById("qPrompt").textContent = frToZh ? currentQuizItem.fr : currentQuizItem.zh;
+  document.getElementById("qSpeakBtn").classList.toggle("hidden", !frToZh);
+  document.getElementById("qMnemonic").classList.add("hidden");
+  document.getElementById("qNextBtn").classList.add("hidden");
+
+  // Pick 3 distractors from ALL_VOCAB
+  const pool = ALL_VOCAB.filter(v => v.id !== currentQuizItem.id);
+  const opts = [currentQuizItem];
+  while (opts.length < 4 && pool.length) {
+    const r = Math.floor(Math.random() * pool.length);
+    opts.push(pool.splice(r, 1)[0]);
+  }
+  opts.sort(() => Math.random() - 0.5);
+
+  const box = document.getElementById("qOptions");
+  box.innerHTML = "";
+  opts.forEach(o => {
+    const btn = document.createElement("button");
+    btn.className = "quiz-opt";
+    btn.textContent = frToZh ? o.zh : o.fr;
+    btn.onclick = () => checkQuiz(btn, o.id === currentQuizItem.id);
+    box.appendChild(btn);
+  });
+}
+
+function checkQuiz(btn, isCorrect) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  if (isCorrect) {
+    btn.classList.add("correct");
+    quizStreak++;
+    progress[currentQuizItem.id] = "good";
+  } else {
+    btn.classList.add("wrong");
+    quizStreak = 0;
+    progress[currentQuizItem.id] = "again";
+    // highlight correct one
+    document.querySelectorAll(".quiz-opt").forEach(b => {
+      const targetText = frToZh ? currentQuizItem.zh : currentQuizItem.fr;
+      if (b.textContent === targetText) b.classList.add("correct");
+    });
+  }
+  saveProgress();
+  document.getElementById("qScore").textContent = `连对：${quizStreak}`;
+  const mn = document.getElementById("qMnemonic");
+  mn.innerHTML = `💡 <strong>${currentQuizItem.fr}</strong> = ${currentQuizItem.zh}<br/>${currentQuizItem.mn}`;
+  mn.classList.remove("hidden");
+  document.getElementById("qNextBtn").classList.remove("hidden");
+}
+
+function speakCurrentQuiz() {
+  if (currentQuizItem) speakFr(currentQuizItem.fr);
+}
+function nextQuiz() { renderQuiz(); }
+
+// Mask Sheet Mode
+function setMaskType(t) {
+  maskType = t;
+  renderMask();
+}
+
+function renderMask() {
+  const tbody = document.getElementById("maskBody");
+  tbody.innerHTML = "";
+  deck.forEach(v => {
+    const [pText, pCls] = posBadge(v.pg);
+    const tr = document.createElement("tr");
+    const frSpanCls = maskType === "fr" ? "masked" : "";
+    const zhSpanCls = maskType === "zh" ? "masked" : "";
+    tr.innerHTML = `
+      <td><span class="tag" style="background:#e2e8f0;color:#334155;">${v.unit}</span><br/><span class="tag ${pCls}" style="margin-top:3px;">${pText}</span></td>
+      <td>
+        <span class="${frSpanCls}" onclick="this.classList.toggle('revealed')"><strong>${v.fr}</strong></span>
+        <button class="speak-btn" style="padding:2px 7px;font-size:11px;margin-left:4px;" onclick="speakFr('${v.fr.replace(/'/g, "\\'")}', event)">🔊</button>
+      </td>
+      <td><span class="${zhSpanCls}" onclick="this.classList.toggle('revealed')">${v.zh}</span></td>
+      <td style="font-size:12.5px;color:#475569;">${v.mn}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+// Keyboard shortcuts for Flashcard mode
+document.addEventListener("keydown", e => {
+  if (mode !== "flash") return;
+  if (e.code === "Space") { e.preventDefault(); flipCard(); }
+  else if (e.key === "1") rateCard("again");
+  else if (e.key === "2") rateCard("hard");
+  else if (e.key === "3") rateCard("good");
+  else if (e.key === "ArrowRight") nextCard();
+  else if (e.key === "ArrowLeft") prevCard();
+  else if (e.key.toLowerCase() === "s" && deck[idx]) speakFr(deck[idx].fr);
+});
+
+rebuildDeck();
+</script>
+</body>
+</html>
